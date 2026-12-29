@@ -65,7 +65,7 @@ function readStoredData(): BloomData {
 function blankDraft(): Draft {
   return {
     title: '', category: 'Personal life', why: '', desiredOutcome: '',
-    action: '', minimumAction: 'A two-minute version of the action',
+    action: '', minimumAction: 'A smaller version of the action',
     frequency: 'weekly', days: ['Mon', 'Wed', 'Fri'], timeOfDay: 'Morning',
     cue: '', obstacles: '', target: '3', unit: 'sessions'
   };
@@ -378,7 +378,7 @@ function GoalDetailModal({ goal, lastAction, onClose, onEdit, onLog, onComeBack,
         {goal.desiredOutcome && <div><small>WHAT YOU ARE MOVING TOWARDS</small><p>{goal.desiredOutcome}</p></div>}
         <div><small>WHEN</small><p>{timeLabel(goal.frequency, goal.days)} · {goal.timeOfDay}</p></div>
         {goal.cue && <div><small>YOUR CUE</small><p>{goal.cue}</p></div>}
-        <div><small>YOUR MINIMUM COMMITMENT</small><p>{goal.minimumAction}</p></div>
+        <div><small>YOUR SMALLER STEP</small><p>{goal.minimumAction}</p></div>
         {goal.obstacles.length > 0 && <div><small>WHAT MIGHT GET IN THE WAY</small><p>{goal.obstacles.join(' · ')}</p></div>}
       </div>
       {lastAction && <p className="detail-last-action">Last recorded step: {shortDate(lastAction.date)}</p>}
@@ -405,7 +405,7 @@ function GoalEditor({ draft, setDraft, step, setStep, editing, onClose, onSave }
   const descriptions = [
     'Start with something meaningful. The reason is yours; it does not need to impress anyone.',
     'A clear action is easier to return to than a vague ambition.',
-    'Choose the smallest version you could do on a difficult day.'
+    'Choose a smaller action you could still manage on a difficult day.'
   ];
   const update = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft({ ...draft, [key]: value });
   return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -430,7 +430,7 @@ function GoalEditor({ draft, setDraft, step, setStep, editing, onClose, onSave }
         <label>FIRST MARKER <span className="label-soft">(OPTIONAL MEASURE)</span><div className="inline-fields"><input type="number" min="1" value={draft.target} onChange={e => update('target', e.target.value)}/><input value={draft.unit} onChange={e => update('unit', e.target.value)} placeholder="sessions, pages..."/></div></label>
       </div>}
       {step === 2 && <div className="editor-fields">
-        <label>WHAT IS THE SMALLEST VERSION?<textarea autoFocus rows={3} value={draft.minimumAction} onChange={e => update('minimumAction', e.target.value)} placeholder="e.g. Put on my shoes and step outside for two minutes"/></label>
+        <label>WHAT IS A SMALLER VERSION OF THIS ACTION?<textarea autoFocus rows={3} value={draft.minimumAction} onChange={e => update('minimumAction', e.target.value)} placeholder="e.g. Walk outside for five minutes instead of twenty"/><small className="field-help">This is the easier action Bloom will show you on days when the full plan feels like too much.</small></label>
         <label>WHAT MIGHT MAKE THIS DIFFICULT?<textarea rows={3} value={draft.obstacles} onChange={e => update('obstacles', e.target.value)} placeholder="Time, energy, access, competing priorities... (Optional)"/></label>
         <div className="gentle-prompt-box"><Leaf size={17}/><p><b>Your plan can change.</b><span>Bloom will help you make it smaller or more flexible when life asks for something different.</span></p></div>
         <div className="editor-review"><small>YOUR ACTION</small><b>{draft.action || draft.title || 'Your next small step'}</b><small>YOUR MINIMUM COMMITMENT</small><b>{draft.minimumAction}</b><small>YOUR RHYTHM</small><b>{timeLabel(draft.frequency, draft.days)} · {draft.timeOfDay}</b></div>
@@ -456,7 +456,7 @@ function ComeBackModal({ goal, onClose, onApply }: {
       <h2 id="comeback-title">You do not have to<br/><em>make up for lost time.</em></h2>
       <p className="comeback-intro">What made this intention difficult to return to? There is no wrong answer.</p>
       <div className="barrier-options">{BARRIERS.map(item => <button type="button" key={item.value} onClick={() => setBarrier(item.value)} className={barrier === item.value ? 'selected' : ''}><span>{item.title}</span><small>{item.detail}</small><i>{barrier === item.value ? <CheckCircle2 size={17}/> : <Circle size={17}/>}</i></button>)}</div>
-      {suggestion && <div className="comeback-suggestion"><p className="eyebrow">A POSSIBLE ADJUSTMENT</p><h3>{suggestion.title}</h3><p>{suggestion.explanation}</p><div><small>SMALLEST VERSION</small><b>{suggestion.minimumAction}</b></div><button className="button button-primary" onClick={() => onApply(barrier!, suggestion)}>Use this gentler plan <ArrowRight size={15}/></button></div>}
+      {suggestion && <div className="comeback-suggestion"><p className="eyebrow">A POSSIBLE ADJUSTMENT</p><h3>{suggestion.title}</h3><p>{suggestion.explanation}</p><div><small>YOUR EASIER STEP</small><b>{suggestion.minimumAction}</b></div><button className="button button-primary" onClick={() => onApply(barrier!, suggestion)}>Use this gentler plan <ArrowRight size={15}/></button></div>}
       <button className="button button-quiet comeback-cancel" onClick={onClose}>I just needed a moment</button>
     </section>
   </div>;
@@ -622,14 +622,15 @@ export default function ProductApp() {
     if (goal.status !== 'active') return;
     const activity: ActivityRecord = {
       id: newId(), goalId: goal.id, title: goal.title, amount: 1,
-      unit: goal.unit, date: isoNow(), kind
+      unit: goal.unit, date: isoNow(), kind,
+      note: kind === 'minimum' ? goal.minimumAction : undefined
     };
     setData(current => ({
       ...current,
       goals: current.goals.map(item => item.id === goal.id ? { ...item, progress: item.progress + 1, updatedAt: isoNow() } : item),
       activity: [activity, ...current.activity]
     }));
-    setToast(kind === 'minimum' ? 'The smallest step counts.' : 'One step, recorded.');
+    setToast(kind === 'minimum' ? 'Smaller step recorded: ' + goal.minimumAction : 'One step, recorded.');
   }
 
   function saveGoal() {
