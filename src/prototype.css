@@ -75,3 +75,24 @@
   .p-close{width:36px;height:36px}
   .p-modal input,.p-modal select{min-height:44px}
 }
+
+/* Tablet and desktop intention cards: keep artwork above the title */
+.p-goal-plant{top:12px;right:9px;width:70px;height:70px}
+.p-goal-plant svg{width:62px;height:66px}
+.p-goal h3{max-width:92%;margin-top:61px}
+@media(max-width:1120px){
+  .p-step{gap:6px}
+  .p-step button{width:34px;height:34px;min-width:34px;font-size:16px}
+  .p-filters button{min-height:36px;padding:8px 12px;font-size:8px}
+  .p-add-link{min-height:36px}
+  .p-top>div button{width:34px;height:34px;min-width:34px}
+  .p-dark-btn{min-height:44px}
+  .p-link{min-height:44px;padding:0 2px}
+  .p-close{width:36px;height:36px}
+  .p-modal input,.p-modal select{min-height:44px}
+}
+@media(max-width:560px){
+  .p-goal-plant{top:9px;right:8px;width:56px;height:56px}
+  .p-goal-plant svg{width:49px;height:52px}
+  .p-goal h3{max-width:92%;margin-top:48px}
+}
