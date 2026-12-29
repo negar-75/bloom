@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ArrowUpRight, BookOpen, Check, ChevronRight, CirclePlus, Flower2, Leaf, Plus, RotateCcw, Settings, ShieldCheck, Sparkles, Sprout, TrendingUp } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Check, ChevronRight, CirclePlus, Download, Flower2, Leaf, Plus, RotateCcw, Settings, ShieldCheck, Sparkles, Sprout, TrendingUp, X } from 'lucide-react';
 import './prototype.css';
 import './product-prototype.css';
 import {
@@ -8,6 +8,7 @@ import {
 } from './model';
 
 type Tab = 'Garden' | 'Insights' | 'Reflect';
+type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }> };
 type Props = {
   data: BloomData;
   tab: Tab;
@@ -57,7 +58,46 @@ export default function ProductGardenView({
   const [kind, setKind] = useState<ReflectionKind>('evening');
   const [mood, setMood] = useState('Okay');
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
+  const [isInstalled, setIsInstalled] = useState(false);
+  const isIosDevice = typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
   const scrollSceneRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    setIsInstalled(standalone);
+    const onBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    const onAppInstalled = () => {
+      setIsInstalled(true);
+      setInstallPrompt(null);
+      setShowInstallHelp(false);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, []);
+
+  function installBloom() {
+    if (!installPrompt) {
+      setShowInstallHelp(true);
+      return;
+    }
+    void installPrompt.prompt()
+      .then(() => installPrompt.userChoice)
+      .then((choice) => {
+        if (choice.outcome === 'accepted') setIsInstalled(true);
+        setInstallPrompt(null);
+      })
+      .catch(() => setShowInstallHelp(true));
+  }
 
   useEffect(() => {
     const scene = scrollSceneRef.current;
@@ -165,7 +205,11 @@ export default function ProductGardenView({
     <main className="p-main">
       <header className="p-top">
         <span>YOUR SPACE <b>/ {tab.toUpperCase()}</b></span>
-        <div><i/> {syncLabel} <button type="button" onClick={onSettings} aria-label="Open account and settings">{(data.displayName || 'N').slice(0, 1).toUpperCase()}</button></div>
+        <div className="p-top-tools">
+          {!isInstalled && <button type="button" className="p-install-btn" onClick={installBloom} aria-label="Install Bloom"><Download size={15}/><span>Install</span></button>}
+          <span className="p-sync-label"><i/> {syncLabel}</span>
+          <button type="button" onClick={onSettings} aria-label="Open account and settings">{(data.displayName || 'N').slice(0, 1).toUpperCase()}</button>
+        </div>
       </header>
 
       {tab === 'Garden' && <div className="p-content">
@@ -298,6 +342,23 @@ export default function ProductGardenView({
       <footer className="p-footer"><span>Bloom — a softer way to grow.</span><span>MADE FOR THE IN-BETWEEN MOMENTS <Leaf size={13}/></span></footer>
     </main>
 
+    {showInstallHelp && <div className="p-install-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowInstallHelp(false); }}>
+      <section className="p-install-dialog" role="dialog" aria-modal="true" aria-labelledby="p-install-title">
+        <button type="button" className="p-install-close" onClick={() => setShowInstallHelp(false)} aria-label="Close install instructions"><X size={18}/></button>
+        <span className="p-install-mark"><Download size={22}/></span>
+        <small>MAKE BLOOM YOUR OWN</small>
+        <h2 id="p-install-title">Keep Bloom close.</h2>
+        {isIosDevice ? <ol>
+          <li><b>Open Bloom in Safari.</b> Home Screen installation is available from Safari on iPhone and iPad.</li>
+          <li><b>Tap the Share button.</b> It is the square with the upward arrow.</li>
+          <li><b>Choose “Add to Home Screen”,</b> then tap “Add”. Bloom will appear alongside your other apps.</li>
+        </ol> : <ol>
+          <li><b>Open your browser menu.</b> Look for “Install app” or “Add to Home Screen”.</li>
+          <li><b>Confirm Install.</b> Bloom will open in its own app window and keep its home-screen icon.</li>
+        </ol>}
+        <button type="button" className="p-dark-btn" onClick={() => setShowInstallHelp(false)}>Got it</button>
+      </section>
+    </div>}
     <nav className="p-mobile-nav" aria-label="Main navigation">{nav.map(item => { const Icon = item.icon; return <button key={item.name} className={tab === item.name ? 'active' : ''} onClick={() => onTabChange(item.name)}><Icon size={19}/><span>{item.name}</span></button>; })}</nav>
     <div className="p-toast-region" aria-live="polite"/>
   </div>;
