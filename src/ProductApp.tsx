@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createClient, type SupabaseClient, type Session } from '@supabase/supabase-js';
 import {
-  Activity, Archive, ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, CalendarDays,
-  Check, CheckCircle2, ChevronDown, ChevronRight, Circle, CircleHelp, Clock3, Cloud,
-  CloudOff, Download, Flower2, Heart, Leaf, Lightbulb, LogOut, Menu, MoreHorizontal,
+  Archive, ArrowRight, ArrowUpRight, BookOpen, CalendarDays,
+  Check, CheckCircle2, Circle, Clock3, Cloud, CloudOff, Download, Flower2, Heart,
+  Leaf, Lightbulb, LogOut, MoreHorizontal,
   NotebookPen, Pause, Play, Plus, RotateCcw, Settings, ShieldCheck, Sparkles, Sprout,
   Sun, Target, TrendingUp, X
 } from 'lucide-react';
@@ -11,7 +11,7 @@ import BloomPrototype from './Prototype';
 import {
   CATEGORIES, EMPTY_DATA, goalsForToday, lastActionForGoal, localGreeting,
   meaningfulPatterns, normalizeData, suggestComeback, weekActivityCounts,
-  type Activity, type ActivityKind, type Barrier, type BloomData, type Category,
+  type Activity, type Barrier, type BloomData, type Category,
   type ComebackSuggestion, type Frequency, type Goal, type GoalStatus,
   type Reflection, type ReflectionKind
 } from './model';
@@ -118,12 +118,11 @@ function MoodPicker({ value, onChange }: { value: string; onChange: (mood: strin
 }
 
 function TodayScreen({
-  data, onLog, onCreate, onReflect, onComeBack, onQuickMood, onOpenGoal, onPause
+  data, onLog, onCreate, onReflect, onComeBack, onQuickMood, onOpenGoal
 }: {
   data: BloomData; onLog: (goal: Goal, kind: 'step' | 'minimum') => void;
   onCreate: () => void; onReflect: () => void; onComeBack: (goal: Goal) => void;
   onQuickMood: (mood: string) => void; onOpenGoal: (goal: Goal) => void;
-  onPause: (goal: Goal) => void;
 }) {
   const todays = useMemo(() => goalsForToday(data.goals), [data.goals]);
   const active = data.goals.filter(goal => goal.status === 'active');
@@ -511,7 +510,6 @@ function SettingsModal({ data, email, syncStatus, client, onClose, onRename, onA
 export default function ProductApp() {
   const [data, setData] = useState<BloomData>(readStoredData);
   const [tab, setTab] = useState<Tab>('Today');
-  const [filter, setFilter] = useState('All');
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [draft, setDraft] = useState<Draft>(blankDraft);
@@ -737,8 +735,8 @@ export default function ProductApp() {
       </header>
 
       <main className="bloom-content">
-        {tab === 'Today' && <TodayScreen data={data} onLog={logAction} onCreate={openCreate} onReflect={() => setTab('Reflect')} onComeBack={goal => setComebackGoalId(goal.id)} onQuickMood={saveQuickMood} onOpenGoal={goal => setDetailGoalId(goal.id)} onPause={goal => updateGoalStatus(goal, 'paused')}/>}
-        {tab === 'My Garden' && <GardenScreen data={{ ...data, goals: data.goals.filter(goal => goal.status !== 'archived' || filter === 'archived') }} onCreate={openCreate} onOpenGoal={goal => setDetailGoalId(goal.id)} onLog={goal => logAction(goal, 'step')}/>}
+        {tab === 'Today' && <TodayScreen data={data} onLog={logAction} onCreate={openCreate} onReflect={() => setTab('Reflect')} onComeBack={goal => setComebackGoalId(goal.id)} onQuickMood={saveQuickMood} onOpenGoal={goal => setDetailGoalId(goal.id)}/>}
+        {tab === 'My Garden' && <GardenScreen data={data} onCreate={openCreate} onOpenGoal={goal => setDetailGoalId(goal.id)} onLog={goal => logAction(goal, 'step')}/>}
         {tab === 'Reflect' && <ReflectScreen data={data} onSave={saveReflection}/>}
         {tab === 'My Growth' && <GrowthScreen data={data}/>}
       </main>
