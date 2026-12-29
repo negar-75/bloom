@@ -190,7 +190,7 @@ function TodayScreen({
 
     <section className="today-mood">
       <div className="today-mood-copy"><p className="eyebrow">A MOMENT WITH YOURSELF</p><h2>How are you <em>arriving today?</em></h2><p>No need to explain. Just notice.</p></div>
-      <div className="today-mood-action"><MoodPicker value={mood} onChange={value => { setMood(value); onQuickMood(value); }}/><span>{mood ? 'Thank you for checking in.' : 'A small check-in is enough.'}</span></div>
+      <div className="today-mood-action"><MoodPicker value={mood} onChange={setMood}/><div className="quick-mood-save"><span>{mood ? 'A small check-in is enough.' : 'Choose how you are feeling. No words needed.'}</span><button type="button" className="text-button" disabled={!mood} onClick={() => { onQuickMood(mood); setMood(''); }}>Save check-in <Check size={14}/></button></div></div>
       <button type="button" className="reflection-link" onClick={onReflect}><NotebookPen size={16}/> Take a moment to reflect <ArrowRight size={15}/></button>
     </section>
 
