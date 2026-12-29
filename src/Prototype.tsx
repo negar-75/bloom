@@ -1,4 +1,4 @@
-import {useState,type FormEvent} from 'react';
+import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {ArrowUpRight,BookOpen,Check,ChevronRight,CirclePlus,Flower2,Leaf,Plus,Sparkles,Sprout,TrendingUp,X} from 'lucide-react';
 import './prototype.css';
 type Category='Body'|'Mind'|'Growth'|'Relationships'|'Personal';
@@ -14,6 +14,8 @@ function PlantArt({small=false}:{small?:boolean}){return <svg className={small?'
 function Ring({value}:{value:number}){return <svg className="p-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="41" fill="none" stroke="#e5e9dd" strokeWidth="7"/><circle cx="50" cy="50" r="41" fill="none" stroke="#b9d778" strokeWidth="7" strokeLinecap="round" strokeDasharray="258" strokeDashoffset={258-2.58*value} transform="rotate(-90 50 50)"/><text x="50" y="49" textAnchor="middle" className="p-ring-num">{value}%</text><text x="50" y="62" textAnchor="middle" className="p-ring-label">GROWN</text></svg>}
 export default function BloomPrototype(){
  const [tab,setTab]=useState<Tab>('Garden'),[goals,setGoals]=useState(starter),[filter,setFilter]=useState('All'),[adding,setAdding]=useState(false),[title,setTitle]=useState(''),[category,setCategory]=useState<Category>('Personal'),[target,setTarget]=useState('5'),[unit,setUnit]=useState('times'),[mood,setMood]=useState('Grounded'),[note,setNote]=useState(''),[saved,setSaved]=useState(false);
+ const scrollSceneRef=useRef<HTMLElement|null>(null);
+ useEffect(()=>{const scene=scrollSceneRef.current;if(!scene)return;const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce)return;let raf=0;const update=()=>{raf=0;const rect=scene.getBoundingClientRect();const stage=scene.querySelector<HTMLElement>('.p-scroll-stage');const travel=Math.max(1,scene.offsetHeight-(stage?.offsetHeight??430));const progress=Math.min(1,Math.max(0,(76-rect.top)/travel));const drift=progress-.5;scene.style.setProperty('--far-shift',`${drift*-28}px`);scene.style.setProperty('--mid-shift',`${drift*-62}px`);scene.style.setProperty('--front-shift',`${drift*-108}px`);scene.style.setProperty('--copy-shift',`${drift*18}px`);};const onScroll=()=>{if(!raf)raf=window.requestAnimationFrame(update);};window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);update();return()=>{window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll);if(raf)window.cancelAnimationFrame(raf);};},[]);
  const done=goals.filter(g=>g.progress>=g.target).length,average=goals.length?Math.round(goals.reduce((s,g)=>s+Math.min(g.progress/g.target,1),0)/goals.length*100):0;
  const visible=goals.filter(g=>filter==='All'||g.category===filter);
  const nav=[{name:'Garden' as Tab,icon:Sprout},{name:'Insights' as Tab,icon:TrendingUp},{name:'Reflect' as Tab,icon:BookOpen}];
@@ -24,6 +26,41 @@ export default function BloomPrototype(){
  <main className="p-main"><header className="p-top"><span>YOUR SPACE <b>/ {tab.toUpperCase()}</b></span><div><i/> YOUR PRIVATE GARDEN <button>N</button></div></header>
  {tab==='Garden'&&<div className="p-content">
  <section className="p-hero"><div className="p-hero-copy"><small className="p-kicker"><i/> A LITTLE MORE YOU, EVERY DAY</small><h1>Make room for<br/><em>your next bloom.</em></h1><p>A softer way to grow. Small intentions, tended with care.</p><div className="p-hero-actions"><button className="p-dark-btn" onClick={()=>setAdding(true)}><Plus size={16}/> Plant an intention</button><button className="p-link" onClick={()=>setTab('Insights')}>Explore your growth <ArrowUpRight size={16}/></button></div></div><div className="p-hero-art"><div className="p-halo"/><div className="p-orbit"/><span className="p-art-meta">A GARDEN IN MOTION <b>01 — 03</b></span><div className="p-soil"/><div className="p-plant p-plant-one"><PlantArt/></div><div className="p-plant p-plant-two"><PlantArt small/></div><div className="p-plant p-plant-three"><PlantArt small/></div><i className="p-float-dot dot-a"/><i className="p-float-dot dot-b"/><i className="p-float-dot dot-c"/><span className="p-art-foot">Every small act takes root.</span></div></section>
+ <section className="p-scroll-story" ref={scrollSceneRef} aria-label="A layered view of your growing garden">
+  <div className="p-scroll-stage">
+   <div className="p-parallax-layer p-parallax-far" style={{transform:'translate3d(0,var(--far-shift,0px),0)'}}>
+    <div className="p-scroll-sun"/>
+    <div className="p-scroll-ridge p-ridge-back"/>
+    <div className="p-scroll-ridge p-ridge-front"/>
+    <div className="p-scroll-tree p-scroll-tree-left"><PlantArt small/></div>
+    <div className="p-scroll-tree p-scroll-tree-right"><PlantArt small/></div>
+    <span className="p-scroll-star p-scroll-star-one"/>
+    <span className="p-scroll-star p-scroll-star-two"/>
+   </div>
+   <div className="p-parallax-layer p-parallax-mid" style={{transform:'translate3d(0,var(--mid-shift,0px),0)'}}>
+    <div className="p-scroll-meadow p-meadow-back"/>
+    <div className="p-scroll-tree p-scroll-tree-middle"><PlantArt/></div>
+    <div className="p-scroll-tree p-scroll-tree-coral"><PlantArt small/></div>
+    <div className="p-scroll-flower p-flower-one"/>
+    <div className="p-scroll-flower p-flower-two"/>
+   </div>
+   <div className="p-parallax-layer p-parallax-front" style={{transform:'translate3d(0,var(--front-shift,0px),0)'}}>
+    <div className="p-scroll-meadow p-meadow-front"/>
+    <div className="p-scroll-grass p-grass-left"/>
+    <div className="p-scroll-grass p-grass-right"/>
+    <div className="p-scroll-leaf p-leaf-left"/>
+    <div className="p-scroll-leaf p-leaf-right"/>
+   </div>
+   <div className="p-scroll-copy" style={{transform:'translate3d(0,var(--copy-shift,0px),0)'}}>
+    <small>THE ART OF GROWING · FIELD NOTE 01</small>
+    <h2>Slow growth<br/>is <em>still growth.</em></h2>
+    <p>Let the world unfold at its own pace. You can, too.</p>
+    <span><i/> A LITTLE FURTHER, A LITTLE CLOSER</span>
+   </div>
+   <div className="p-scroll-index">01 <i/> 03</div>
+   <div className="p-scroll-bottom">A WORLD THAT GROWS WITH YOU <Leaf size={13}/></div>
+  </div>
+ </section>
  <section className="p-overview"><div className="p-section-head"><div><small>YOUR GROWING SEASON</small><h2>A little progress, <em>beautifully counted.</em></h2></div><span>YOUR GARDEN · TODAY</span></div><div className="p-stats"><article className="p-stat-feature"><Ring value={average}/><div><small>OVERALL GROWTH</small><b>{average}%</b><span>Your efforts are taking shape.</span></div><Sparkles className="p-spark"/></article><article className="p-stat"><span className="p-stat-icon"><Sprout size={17}/></span><small>ACTIVE INTENTIONS</small><b>{String(goals.length).padStart(2,'0')}</b><span>Things you are nurturing</span></article><article className="p-stat"><span className="p-stat-icon p-icon-rose"><Flower2 size={17}/></span><small>IN FULL BLOOM</small><b>{String(done).padStart(2,'0')}</b><span>Milestones reached</span></article><article className="p-week"><div><b>YOUR WEEK</b><small>7 DAYS</small></div><div className="p-bars">{bars.map((v,i)=><i key={i} className={i===5?'today':''} style={{height:v+'%',animationDelay:i*80+'ms'}}/>)}</div><div className="p-days">{['M','T','W','T','F','S','S'].map((d,i)=><i key={i}>{d}</i>)}</div></article></div></section>
  <section className="p-intentions"><div className="p-section-head"><div><small>THE THINGS YOU'RE TENDING</small><h2>Your intentions<span>.</span></h2></div><button className="p-add-link" onClick={()=>setAdding(true)}><CirclePlus size={17}/> Add new</button></div><div className="p-filters">{['All',...cats].map(c=><button key={c} className={filter===c?'active':''} onClick={()=>setFilter(c)}>{c==='All'?'Everything':c}</button>)}</div><div className="p-goals">{visible.map((g,i)=>{const pct=Math.min(100,Math.round(g.progress/g.target*100));return <article key={g.id} className={'p-goal p-tone-'+g.tone} style={{animationDelay:i*80+'ms'}}><div className="p-goal-meta"><b>{g.category.toUpperCase()}</b><span>0{i+1}</span></div><div className="p-goal-plant"><PlantArt small/></div><h3>{g.title}</h3><div className="p-count"><b>{g.progress}</b> / {g.target} {g.unit}</div><div className="p-track"><i style={{width:pct+'%'}}/></div><div className="p-goal-foot"><span>{pct}% nurtured</span>{pct===100?<b className="p-done"><Check size={13}/> IN BLOOM</b>:<div className="p-step"><button onClick={()=>step(g.id,-1)} disabled={!g.progress} aria-label="Reduce progress">−</button><button onClick={()=>step(g.id,1)} aria-label="Add progress">+</button></div>}</div></article>})}<button className="p-new" onClick={()=>setAdding(true)}><span><Plus size={22}/></span><b>Something new<br/>is taking shape.</b><small>Make a little room for it <ArrowUpRight size={13}/></small></button></div></section>
  <section className="p-quote"><b>“</b><div><small>A NOTE TO COME BACK TO</small><p>You don't have to bloom all at once.<br/><em>Even the quiet days are part of your becoming.</em></p></div><i>bloom.</i></section>
