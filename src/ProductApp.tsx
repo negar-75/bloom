@@ -530,6 +530,7 @@ export default function ProductApp() {
   });
   const loadedUser = useRef<string | null>(null);
   const loadingUser = useRef<string | null>(null);
+  const currentAuthUser = useRef<string | null>(null);
 
   const activeGoals = useMemo(() => data.goals.filter(goal => goal.status === 'active'), [data.goals]);
   const detailGoal = data.goals.find(goal => goal.id === detailGoalId) ?? null;
@@ -545,16 +546,20 @@ export default function ProductApp() {
     const applySession = async (session: Session | null) => {
       if (!mounted) return;
       if (!session) {
+        currentAuthUser.current = null;
         setUserId(null); setEmail(''); setCloudReady(false); setSyncStatus('local');
         loadedUser.current = null; loadingUser.current = null;
         return;
       }
       const id = session.user.id;
-      setUserId(id); setEmail(session.user.email ?? ''); setCloudReady(false); setSyncStatus('loading');
-      if (loadedUser.current === id || loadingUser.current === id) return;
+      currentAuthUser.current = id;
+      setUserId(id); setEmail(session.user.email ?? '');
+      if (loadedUser.current === id) { setCloudReady(true); setSyncStatus('synced'); return; }
+      setCloudReady(false); setSyncStatus('loading');
+      if (loadingUser.current === id) return;
       loadingUser.current = id;
       const { data: row, error } = await client.from('bloom_user_data').select('payload').eq('user_id', id).maybeSingle();
-      if (!mounted) return;
+      if (!mounted || currentAuthUser.current !== id) { if (loadingUser.current === id) loadingUser.current = null; return; }
       if (error) {
         setSyncStatus('error'); setMessage('Your cloud garden could not be loaded. ' + error.message);
         loadingUser.current = null; return;
@@ -565,7 +570,7 @@ export default function ProductApp() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* Cloud remains the source of truth. */ }
       } else {
         const { error: insertError } = await client.from('bloom_user_data').upsert({ user_id: id, payload: data, updated_at: isoNow() }, { onConflict: 'user_id' });
-        if (!mounted) return;
+        if (!mounted || currentAuthUser.current !== id) { if (loadingUser.current === id) loadingUser.current = null; return; }
         if (insertError) {
           setSyncStatus('error'); setMessage('Your first cloud save could not be created. ' + insertError.message);
           loadingUser.current = null; return;
