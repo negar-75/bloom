@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import BloomPrototype from './Prototype';
 import {
-  CATEGORIES, EMPTY_DATA, goalsForToday, lastActionForGoal, localGreeting,
+  CATEGORIES, EMPTY_DATA, goalsForToday, initialDataForAccount, lastActionForGoal, localGreeting,
   meaningfulPatterns, normalizeData, suggestComeback, weekActivityCounts,
   type Activity as ActivityRecord, type ActivityKind, type Barrier, type BloomData, type Category,
   type ComebackSuggestion, type Frequency, type Goal, type GoalStatus,
@@ -25,6 +25,7 @@ type Draft = {
 type ReflectionAnswers = Record<string, string>;
 
 const STORAGE_KEY = 'bloom-data-v2';
+const USER_OWNER_KEY = 'bloom-data-owner-v1';
 const LEGACY_STORAGE_KEY = 'bloom-data-v1';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MOODS = [
@@ -567,14 +568,25 @@ export default function ProductApp() {
       if (row?.payload) {
         const next = normalizeData(row.payload);
         setData(next);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* Cloud remains the source of truth. */ }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          localStorage.setItem(USER_OWNER_KEY, id);
+        } catch { /* Cloud remains the source of truth. */ }
       } else {
-        const { error: insertError } = await client.from('bloom_user_data').upsert({ user_id: id, payload: data, updated_at: isoNow() }, { onConflict: 'user_id' });
+        let previousOwner: string | null = null;
+        try { previousOwner = localStorage.getItem(USER_OWNER_KEY); } catch { /* Use an empty local owner marker when storage is unavailable. */ }
+        const seedData = initialDataForAccount(data, previousOwner, id);
+        const { error: insertError } = await client.from('bloom_user_data').upsert({ user_id: id, payload: seedData, updated_at: isoNow() }, { onConflict: 'user_id' });
         if (!mounted || currentAuthUser.current !== id) { if (loadingUser.current === id) loadingUser.current = null; return; }
         if (insertError) {
           setSyncStatus('error'); setMessage('Your first cloud save could not be created. ' + insertError.message);
           loadingUser.current = null; return;
         }
+        setData(seedData);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(seedData));
+          localStorage.setItem(USER_OWNER_KEY, id);
+        } catch { /* The new cloud row is still safe and saved. */ }
       }
       loadedUser.current = id; loadingUser.current = null;
       setCloudReady(true); setSyncStatus('synced');
