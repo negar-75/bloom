@@ -118,15 +118,15 @@ function MoodPicker({ value, onChange }: { value: string; onChange: (mood: strin
 }
 
 function TodayScreen({
-  data, onLog, onCreate, onReflect, onComeBack, onQuickMood, onOpenGoal
+  data, onLog, onCreate, onReflect, onComeBack, onQuickMood, onOpenGoal, onGarden
 }: {
   data: BloomData; onLog: (goal: Goal, kind: 'step' | 'minimum') => void;
   onCreate: () => void; onReflect: () => void; onComeBack: (goal: Goal) => void;
-  onQuickMood: (mood: string) => void; onOpenGoal: (goal: Goal) => void;
+  onQuickMood: (mood: string) => void; onOpenGoal: (goal: Goal) => void; onGarden: () => void;
 }) {
   const todays = useMemo(() => goalsForToday(data.goals), [data.goals]);
   const active = data.goals.filter(goal => goal.status === 'active');
-  const focus = todays[0] ?? active[0];
+  const focus = todays[0];
   const [mood, setMood] = useState('');
   const currentDate = new Date();
   const dateText = currentDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -147,7 +147,7 @@ function TodayScreen({
       </div>
     </div>
 
-    {!focus ? <EmptyGarden onCreate={onCreate}/> : <section className="today-focus-section">
+    {!focus ? (active.length ? <section className="today-quiet-card"><span><Leaf size={22}/></span><div><p className="eyebrow">A LITTLE SPACE, JUST FOR YOU</p><h2>Nothing is scheduled today.</h2><p>Your weekly intentions are resting until the days you chose. Leave this space open, or choose something yourself.</p></div><button className="button button-soft" onClick={onGarden}>Visit your garden <ArrowRight size={15}/></button></section> : <EmptyGarden onCreate={onCreate}/>) : <section className="today-focus-section">
       <div className="section-kicker-row"><p className="eyebrow">ONE THING WORTH TENDING</p><span><Sun size={13}/> TODAY</span></div>
       <article className="focus-card">
         <div className="focus-card-top"><span className="category-label">{focus.category}</span><button type="button" className="text-button" onClick={() => onOpenGoal(focus)}>View intention <ArrowUpRight size={14}/></button></div>
@@ -740,7 +740,7 @@ export default function ProductApp() {
       </header>
 
       <main className="bloom-content">
-        {tab === 'Today' && <TodayScreen data={data} onLog={logAction} onCreate={openCreate} onReflect={() => setTab('Reflect')} onComeBack={goal => setComebackGoalId(goal.id)} onQuickMood={saveQuickMood} onOpenGoal={goal => setDetailGoalId(goal.id)}/>}
+        {tab === 'Today' && <TodayScreen data={data} onLog={logAction} onCreate={openCreate} onReflect={() => setTab('Reflect')} onComeBack={goal => setComebackGoalId(goal.id)} onQuickMood={saveQuickMood} onOpenGoal={goal => setDetailGoalId(goal.id)} onGarden={() => setTab('My Garden')}/>}
         {tab === 'My Garden' && <GardenScreen data={data} onCreate={openCreate} onOpenGoal={goal => setDetailGoalId(goal.id)} onLog={goal => logAction(goal, 'step')}/>}
         {tab === 'Reflect' && <ReflectScreen data={data} onSave={saveReflection}/>}
         {tab === 'My Growth' && <GrowthScreen data={data}/>}
