@@ -522,3 +522,54 @@
   .p-shell .p-today-copy h2{font-size:29px!important}
   .p-shell .p-today-copy>p,.p-shell .p-today-minimum>p{font-size:16px!important}
 }
+
+
+/* Installable Bloom PWA */
+.p-top-tools{display:flex;align-items:center;gap:10px}
+.p-sync-label{display:flex;align-items:center;gap:8px;color:#879587;font-size:8px;letter-spacing:1px;font-weight:700}
+.p-sync-label i{width:7px;height:7px;flex:none;border-radius:50%;background:#a5c46e;box-shadow:0 0 0 4px #a5c46e22}
+.p-install-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  width:auto!important;min-width:0;height:35px!important;min-height:35px;
+  margin:0!important;padding:0 12px!important;border:1px solid #d5dfd0!important;
+  border-radius:24px!important;background:#edf2e9!important;color:#49664b!important;
+  font:700 12px 'Patrick Hand',sans-serif!important;letter-spacing:.2px;
+}
+.p-install-btn svg{width:15px;height:15px}
+.p-install-btn:hover{background:#e2eadc!important}
+.p-install-backdrop{
+  position:fixed;inset:0;z-index:100;display:grid;place-items:center;
+  padding:18px;background:rgba(21,43,33,.58);backdrop-filter:blur(8px);
+}
+.p-install-dialog{
+  position:relative;width:min(440px,100%);padding:28px 25px 24px;
+  border:1px solid #e3e7dd;border-radius:18px;background:#faf9f3;
+  box-shadow:0 25px 80px rgba(13,34,24,.25);
+}
+.p-install-close{
+  position:absolute;top:15px;right:15px;width:40px;height:40px;
+  display:grid;place-items:center;border:1px solid #e1e6dc;border-radius:50%;
+  background:transparent;color:#738675;
+}
+.p-install-mark{
+  width:48px;height:48px;display:grid;place-items:center;margin-bottom:16px;
+  border-radius:14px;background:#e6ede0;color:#557653;
+}
+.p-install-dialog>small{color:#849582;font-size:11px;letter-spacing:1.1px;font-weight:700}
+.p-install-dialog h2{
+  margin:8px 0 14px;color:#284534;
+  font:34px/1.1 'Patrick Hand',sans-serif;
+}
+.p-install-dialog ol{display:grid;gap:12px;margin:0 0 21px;padding-left:22px;color:#697c6a}
+.p-install-dialog li{padding-left:4px;font:16px/1.5 'Patrick Hand',sans-serif}
+.p-install-dialog li b{color:#36563e}
+.p-install-dialog .p-dark-btn{width:100%;min-height:48px;font:16px 'Patrick Hand',sans-serif}
+@media(max-width:560px){
+  .p-top-tools{gap:7px}
+  .p-sync-label{display:none}
+  .p-install-btn{height:40px!important;min-height:40px;padding:0 11px!important;font-size:14px!important}
+  .p-top-tools>button[aria-label="Open account and settings"]{width:40px!important;height:40px!important;min-width:40px;margin-left:0!important;font-size:19px}
+  .p-install-dialog{padding:24px 20px 19px}
+  .p-install-dialog h2{font-size:38px}
+  .p-install-dialog li{font-size:18px;line-height:1.45}
+}
