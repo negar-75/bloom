@@ -91,7 +91,7 @@ describe('Growth evidence', () => {
     const patterns = meaningfulPatterns([goal], events, new Date('2026-12-29T20:00:00.000Z'));
     expect(patterns.some(pattern => pattern.includes('returned to'))).toBe(true);
     expect(patterns.some(pattern => pattern.includes('adjusted'))).toBe(true);
-    expect(patterns.some(pattern => pattern.includes('recorded 1 small actions'))).toBe(true);
+    expect(patterns.some(pattern => pattern.includes('recorded 1 small action'))).toBe(true);
   });
 
   it('does not generate a personal pattern when there is no evidence', () => {
