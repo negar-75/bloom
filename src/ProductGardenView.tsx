@@ -183,8 +183,26 @@ export default function ProductGardenView({
           <div className="p-today-heading"><small>YOUR GARDEN · TODAY</small><span>{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span></div>
           {todayGoals.length ? <div className="p-today-focus">
             <span className="p-today-leaf"><Leaf size={18}/></span>
-            <div><small>ONE THING WORTH TENDING</small><h2>{todayGoals[0].title}</h2><p>{todayGoals[0].action || todayGoals[0].minimumAction}</p></div>
-            <div className="p-today-actions"><button className="p-dark-btn" onClick={() => onLog(todayGoals[0], 'step')}><Check size={14}/> I did this</button><button className="p-link" onClick={() => onLog(todayGoals[0], 'minimum')}>Smallest version</button><button className="p-link" onClick={() => onComeBack(todayGoals[0])}><RotateCcw size={14}/> Make it gentler</button></div>
+            <div className="p-today-copy">
+              <small>ONE THING WORTH TENDING</small>
+              <h2>{todayGoals[0].title}</h2>
+              <p>{todayGoals[0].action || todayGoals[0].minimumAction}</p>
+              <div className="p-today-minimum">
+                <small>YOUR SMALLER STEP</small>
+                <p>{todayGoals[0].minimumAction || 'Choose a manageable version when you need one.'}</p>
+              </div>
+            </div>
+            <div className="p-today-actions">
+              <button className="p-dark-btn" onClick={() => onLog(todayGoals[0], 'step')}><Check size={14}/> I did this</button>
+              <button className="p-action-choice" onClick={() => onLog(todayGoals[0], 'minimum')}>
+                <span>I did the smaller step</span>
+                <small>Logs the easier action shown beside this card.</small>
+              </button>
+              <button className="p-action-choice" onClick={() => onComeBack(todayGoals[0])}>
+                <span>Adjust my plan</span>
+                <small>Tell Bloom what is getting in the way and choose an easier version.</small>
+              </button>
+            </div>
           </div> : <div className="p-today-empty"><span className="p-today-leaf"><Leaf size={18}/></span><div><small>A LITTLE SPACE, JUST FOR YOU</small><h2>{activeGoals.length ? 'Nothing is scheduled today.' : 'There is room for something to grow.'}</h2><p>{activeGoals.length ? 'Your intentions are resting until the days you chose. Leave this space open, or choose something yourself.' : 'Start with one intention. It does not need to be ambitious to matter.'}</p></div>{!activeGoals.length && <button className="p-dark-btn" onClick={onCreate}><Plus size={14}/> Plant your first intention</button>}</div>}
           {todayGoals.length > 1 && <div className="p-today-more"><span>ALSO ON YOUR MIND</span>{todayGoals.slice(1).map(goal => <button key={goal.id} onClick={() => onOpenGoal(goal)}>{goal.title}<ChevronRight size={13}/></button>)}</div>}
         </section>
@@ -229,11 +247,15 @@ export default function ProductGardenView({
             const tone = goal.color === 'lavender' || goal.color === 'terracotta' ? 'rose' : goal.color === 'sand' ? 'lime' : 'moss';
             return <article key={goal.id} className={'p-goal p-tone-' + tone} style={{ animationDelay: index * 70 + 'ms' }}>
               <button className="p-goal-open" onClick={() => onOpenGoal(goal)} aria-label={'Open intention ' + goal.title}>
-                <span className="p-goal-meta"><b>{goal.category.toUpperCase()}</b><span>{goal.status.toUpperCase()}</span></span>
+                <span className="p-goal-meta">
+                  <b>{goal.category.toUpperCase()}</b>
+                  <span className={'p-goal-state p-state-' + goal.status}>{goal.status === 'active' ? 'ACTIVE' : goal.status.toUpperCase()}</span>
+                </span>
                 <span className="p-goal-plant"><PlantArt small/></span>
-                <span className="p-goal-title">{goal.title}</span><span className="p-count"><b>{goal.progress}</b> / {goal.target} {goal.unit}</span>
+                <span className="p-goal-title">{goal.title}</span>
+                <span className="p-goal-action">{goal.action || 'A small intention you are choosing to nurture.'}</span>
+                <span className="p-count"><b>{goal.progress}</b><span>/ {goal.target} {goal.unit}</span><small>{pct}% of your first target</small></span>
                 <span className="p-track"><i style={{ width: pct + '%' }}/></span>
-                <span className="p-goal-foot"><span>{pct}% nurtured</span>{pct === 100 ? <b className="p-done"><Check size={13}/> IN BLOOM</b> : <span className="p-goal-status">{goal.status === 'active' ? 'GROWING' : goal.status.toUpperCase()}</span>}</span>
               </button>
               {goal.status === 'active' && <button className="p-goal-log" onClick={() => onLog(goal, 'step')} aria-label={'Log a step for ' + goal.title}><Plus size={15}/> Log a step</button>}
             </article>;
@@ -252,7 +274,7 @@ export default function ProductGardenView({
           <article className="p-insight-list"><small>YOUR INTENTIONS</small>{activeGoals.length ? activeGoals.map(goal => <div key={goal.id}><span>{goal.title}</span><b>{Math.min(100, Math.round(goal.progress / goal.target * 100))}%</b><i><em style={{ width: Math.min(100, goal.progress / goal.target * 100) + '%' }}/></i></div>) : <p className="p-insight-empty">Your active intentions will appear here when you plant one.</p>}</article>
           <article className="p-insight-week"><small>A WEEK OF SHOWING UP</small><div className="p-big-bars">{bars.map((bar, index) => <i key={index} className={bar.day.isToday ? 'today' : ''} style={{ height: bar.height + '%' }}/>)}</div><div className="p-insight-days">{bars.map(bar => <span key={bar.day.date}>{bar.day.label}</span>)}</div><p>Consistency isn't a straight line. It's returning, again and again.</p></article>
           <article className="p-history-card"><small>PATTERNS, NOT GRADES</small><h2>What your history can show.</h2>{patterns.length ? patterns.slice(0, 5).map((pattern, index) => <p key={index}><Leaf size={14}/>{pattern}</p>) : <p><Leaf size={14}/>As you record small actions, this space will reflect what is actually happening in your garden. No guesses, no generic labels.</p>}</article>
-          <article className="p-history-card"><small>YOUR RECENT STEPS</small><h2>A record of the little things.</h2>{recent.length ? recent.map(item => <div className="p-history-item" key={item.id}><span>{item.title}</span><small>{item.kind === 'minimum' ? 'Smallest version' : item.kind === 'adjustment' ? 'Plan adjusted' : item.kind === 'paused' ? 'Intention paused' : item.kind === 'resumed' ? 'Intention resumed' : item.kind === 'archived' ? 'Intention archived' : 'Step recorded'} · {shortDate(item.date)}</small></div>) : <p className="p-insight-empty">Your first small action will appear here. It does not need to be a big one.</p>}</article>
+          <article className="p-history-card"><small>YOUR RECENT STEPS</small><h2>A record of the little things.</h2>{recent.length ? recent.map(item => <div className="p-history-item" key={item.id}><span>{item.title}</span><small>{item.kind === 'minimum' ? 'Smaller step' : item.kind === 'adjustment' ? 'Plan adjusted' : item.kind === 'paused' ? 'Intention paused' : item.kind === 'resumed' ? 'Intention resumed' : item.kind === 'archived' ? 'Intention archived' : 'Step recorded'} · {shortDate(item.date)}</small></div>) : <p className="p-insight-empty">Your first small action will appear here. It does not need to be a big one.</p>}</article>
           <article className="p-history-card"><small>CHANGES ARE PROGRESS TOO</small><h2>Every intention has seasons.</h2><div className="p-status-summary"><span>{activeGoals.length} active</span><span>{data.goals.filter(goal => goal.status === 'paused').length} paused</span><span>{data.goals.filter(goal => goal.status === 'archived').length} archived</span></div><p>You can change direction, take a pause or begin again. All of it belongs to your growth.</p>{data.checkIns[0] && <blockquote>{data.checkIns[0].mood} · {shortDate(data.checkIns[0].date)}<br/>{data.checkIns[0].note || Object.values(data.checkIns[0].answers).find(Boolean) || 'A moment you chose to keep.'}</blockquote>}</article>
           <article className="p-history-card"><small>PRIVATE MOMENTS</small><h2>Reflections saved.</h2><b className="p-history-number">{data.checkIns.length}</b><p>Moments you chose to notice and keep.</p><button className="p-link" onClick={() => onTabChange('Reflect')}>Visit your reflections <ArrowUpRight size={14}/></button></article>
         </div>
