@@ -790,3 +790,79 @@
   .p-hero-leaf,.p-hero-butterfly,.p-butterfly-wing{animation:none!important}
   .p-butterfly-trail path{stroke-dashoffset:0}
 }
+
+
+/* Reference match: dark-navy editorial type, framed foliage, butterfly at rest */
+.p-shell .p-hero.p-hero-immersive .p-hero-copy h1,
+.p-shell .p-hero.p-hero-immersive .p-hero-copy h1 em{
+  color:#20354f;
+}
+.p-shell .p-hero.p-hero-immersive .p-hero-copy h1{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-weight:500;
+  letter-spacing:-.052em;
+}
+.p-hero-branch-left{left:25%;top:-15%;width:clamp(290px,38vw,520px);opacity:.94}
+.p-hero-branch-right{right:-2%;bottom:-19%;width:clamp(300px,38vw,520px);opacity:.96}
+.p-hero-foreground-leaves{
+  right:-8px;bottom:-29px;width:50%;height:190px;
+}
+.p-hero-foreground-leaves span{
+  width:245px;height:104px;
+}
+.p-hero-foreground-leaves span:nth-child(1){right:8%;bottom:3px;transform:rotate(-25deg)}
+.p-hero-foreground-leaves span:nth-child(2){right:33%;bottom:-9px;transform:rotate(21deg) scale(.9)}
+.p-hero-foreground-leaves span:nth-child(3){right:-38px;bottom:67px;transform:rotate(-49deg) scale(.78)}
+.p-butterfly-perch-leaf{
+  position:absolute;z-index:5;right:13%;top:56%;width:clamp(142px,17vw,224px);height:88px;
+  border-radius:100% 0 100% 0;
+  background:linear-gradient(145deg,#c1d1a6 0%,#8eaa7d 46%,#527a59 100%);
+  box-shadow:inset 10px 9px 22px rgba(255,255,255,.32),0 17px 30px rgba(36,68,43,.2);
+  transform:rotate(-23deg);
+  pointer-events:none;
+}
+.p-butterfly-perch-leaf:before{
+  content:"";position:absolute;left:8%;top:54%;width:84%;height:2px;
+  border-radius:3px;background:rgba(239,245,226,.74);transform:rotate(-16deg);
+  transform-origin:left center;
+}
+.p-butterfly-perch-leaf:after{
+  content:"";position:absolute;left:46%;top:12%;width:1px;height:45%;
+  background:rgba(238,244,225,.58);transform:rotate(28deg);
+}
+.p-butterfly-perched{
+  z-index:7;right:20%;top:47%;width:clamp(75px,9vw,116px);
+  transform:rotate(7deg);
+  animation:none;
+}
+.p-butterfly-perched .p-butterfly-wing-left{animation-duration:2.4s}
+.p-butterfly-perched .p-butterfly-wing-right{animation-duration:2.4s}
+@media(max-width:820px){
+  .p-hero-branch-left{left:19%;top:-11%;width:340px}
+  .p-hero-branch-right{right:-10%;bottom:-15%;width:350px}
+  .p-hero-foreground-leaves{right:-20px;bottom:-28px;width:54%;height:160px}
+  .p-butterfly-perch-leaf{right:10%;top:56%;width:170px;height:72px}
+  .p-butterfly-perched{right:19%;top:48%;width:86px}
+}
+@media(max-width:560px){
+  .p-shell .p-hero.p-hero-immersive .p-hero-copy h1,
+  .p-shell .p-hero.p-hero-immersive .p-hero-copy h1 em{color:#20354f}
+  .p-hero-branch-left{left:14%;top:-5%;width:258px;opacity:.82}
+  .p-hero-branch-right{right:-28%;bottom:-11%;width:280px;opacity:.88}
+  .p-hero-foreground-leaves{right:-29px;bottom:-29px;width:76%;height:140px}
+  .p-hero-foreground-leaves span{width:165px;height:70px}
+  .p-butterfly-perch-leaf{
+    right:7%;top:auto;bottom:19%;width:148px;height:61px;transform:rotate(-18deg);
+  }
+  .p-butterfly-perched{
+    right:15%;top:auto;bottom:27%;width:69px;transform:rotate(8deg);
+  }
+}
+@media(max-width:380px){
+  .p-butterfly-perch-leaf{right:5%;bottom:18%;width:126px;height:54px}
+  .p-butterfly-perched{right:13%;bottom:26%;width:61px}
+}
+@media(prefers-reduced-motion:reduce){
+  .p-butterfly-perched{animation:none!important}
+  .p-butterfly-perched .p-butterfly-wing{animation:none!important}
+}
