@@ -173,6 +173,12 @@ export function normalizeData(value: unknown): BloomData {
   };
 }
 
+export function initialDataForAccount(localData: BloomData, previousUserId: string | null, nextUserId: string): BloomData {
+  return previousUserId && previousUserId !== nextUserId
+    ? normalizeData(EMPTY_DATA)
+    : normalizeData(localData);
+}
+
 export function getWeekday(date = new Date()): string {
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()];
 }
