@@ -8,7 +8,7 @@
 .p-today-focus{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:12px}
 .p-today-leaf{width:37px;height:37px;display:grid;place-items:center;border-radius:50%;background:#edf1e8;color:#6d8967}
 .p-today-focus>div:nth-child(2)>small,.p-today-empty>div>small{color:#8e9c8b;font-size:6px;letter-spacing:1.15px;font-weight:800}
-.p-today-focus h2,.p-today-empty h2{margin:4px 0;color:#3a5540;font:21px/1.1 'Kalam',serif}
+.p-today-focus h2,.p-today-empty h2{margin:4px 0;color:#3a5540;font:21px/1.1 'Patrick Hand',serif}
 .p-today-focus p,.p-today-empty p{margin:0;color:#89968a;font-size:8px;line-height:1.6}
 .p-today-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .p-today-actions .p-dark-btn{min-height:36px}
@@ -20,7 +20,7 @@
 .p-today-empty .p-dark-btn{flex:none}
 .p-week-total{display:block;margin-top:4px;color:#9aa596;font-size:6px;text-align:right}
 .p-goal-open{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left}
-.p-goal-title{position:relative;z-index:1;display:block;min-height:43px;margin-top:61px;color:#263c30;font:19px/1.04 'Kalam',serif;overflow-wrap:anywhere}
+.p-goal-title{position:relative;z-index:1;display:block;min-height:43px;margin-top:61px;color:#263c30;font:19px/1.04 'Patrick Hand',serif;overflow-wrap:anywhere}
 .p-goal-log{display:flex;align-items:center;gap:5px;min-height:32px;margin-top:9px;padding:0 8px;border:1px solid #d5dfd0;border-radius:6px;background:#ffffffa8;color:#547251;font-size:7px;font-weight:700}
 .p-goal-log:hover{background:#e5ecdf}
 .p-status-filters{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
@@ -33,7 +33,7 @@
 .p-insight-days{display:flex;gap:13px;margin-top:6px;color:#9ba697;font-size:6px}
 .p-history-card{position:relative;min-height:180px;padding:21px;border:1px solid #e7e7dd;border-radius:12px;background:#fffefa}
 .p-history-card>small{color:#89978a;font-size:7px;letter-spacing:1.1px;font-weight:700}
-.p-history-card h2{margin:8px 0 13px;color:#314b37;font:23px 'Kalam',serif}
+.p-history-card h2{margin:8px 0 13px;color:#314b37;font:23px 'Patrick Hand',serif}
 .p-history-card>p{display:flex;align-items:flex-start;gap:8px;margin:9px 0;color:#879486;font-size:8px;line-height:1.65}
 .p-history-card>p svg{flex:none;margin-top:1px;color:#90a47f}
 .p-history-item{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #efeee7}
@@ -41,8 +41,8 @@
 .p-history-item small{color:#9ca598;font-size:7px;text-align:right}
 .p-status-summary{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
 .p-status-summary span{padding:7px 9px;border-radius:5px;background:#f0f2e9;color:#647b62;font-size:7px}
-.p-history-card blockquote{margin:14px 0 0;padding:12px;border-left:2px solid #bccbaf;background:#f6f5ee;color:#7a8a78;font:italic 13px/1.5 'Kalam',serif}
-.p-history-number{display:block;margin:11px 0;color:#466048;font:48px 'Kalam',serif}
+.p-history-card blockquote{margin:14px 0 0;padding:12px;border-left:2px solid #bccbaf;background:#f6f5ee;color:#7a8a78;font:italic 13px/1.5 'Patrick Hand',serif}
+.p-history-number{display:block;margin:11px 0;color:#466048;font:48px 'Patrick Hand',serif}
 .p-insight-empty{color:#9aa397;font-size:8px;line-height:1.6}
 .p-reflect-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(230px,.65fr);gap:13px;align-items:start;margin-top:27px}
 .p-reflect-product{max-width:none;margin:0;padding:22px}
@@ -51,21 +51,21 @@
 .p-reflection-tabs button.active{border-color:#d9e3d3;background:#edf2e9;color:#547252}
 .p-reflect-intro{padding:13px;border-radius:8px;background:#f2f2eb}
 .p-reflect-intro>small{color:#8d9a8b;font-size:6px;letter-spacing:1px;font-weight:800}
-.p-reflect-intro h2{margin:5px 0;color:#3d5942;font:23px 'Kalam',serif}
+.p-reflect-intro h2{margin:5px 0;color:#3d5942;font:23px 'Patrick Hand',serif}
 .p-reflect-intro p{margin:0;color:#909a8c;font-size:8px;line-height:1.6}
 .p-mood-label{display:block;margin-top:18px;color:#8b988b;font-size:7px;letter-spacing:1.1px;font-weight:800}
 .p-reflect-prompt{display:block;margin-top:17px}
-.p-reflect-prompt>span{display:flex;gap:9px;align-items:baseline;color:#526b55;font:18px 'Kalam',serif}
-.p-reflect-prompt>span b{color:#b0bb9d;font:700 7px 'Kalam',sans-serif}
+.p-reflect-prompt>span{display:flex;gap:9px;align-items:baseline;color:#526b55;font:18px 'Patrick Hand',serif}
+.p-reflect-prompt>span b{color:#b0bb9d;font:700 7px 'Patrick Hand',sans-serif}
 .p-reflect-prompt>small{display:block;margin:5px 0;color:#9aa497;font-size:7px}
-.p-reflect-prompt textarea{min-height:80px;font:12px/1.6 'Kalam',sans-serif}
+.p-reflect-prompt textarea{min-height:80px;font:12px/1.6 'Patrick Hand',sans-serif}
 .p-reflect-foot{align-items:center}
 .p-reflect-foot>small{display:flex;align-items:center;gap:6px;color:#9aa397;font-size:7px;line-height:1.5}
 .p-reflect-aside{padding:18px;border:1px solid #e6e7dc;border-radius:12px;background:#f0f1e9}
 .p-reflect-art{height:115px;display:flex;align-items:center;justify-content:center;margin:-3px 0 12px;color:#7c9a75;overflow:hidden}
 .p-reflect-art svg{width:110px;height:125px}
 .p-reflect-aside>small{color:#8e9c8b;font-size:6px;letter-spacing:1.2px;font-weight:800}
-.p-reflect-aside h2{margin:7px 0;color:#3d5942;font:22px/1.15 'Kalam',serif}
+.p-reflect-aside h2{margin:7px 0;color:#3d5942;font:22px/1.15 'Patrick Hand',serif}
 .p-reflect-aside h2 em{color:#8a9e7c;font-weight:400}
 .p-reflect-aside>p{color:#8c988a;font-size:8px;line-height:1.7}
 .p-reflect-history{margin-top:17px;padding-top:12px;border-top:1px solid #dfe3d8}
@@ -146,7 +146,7 @@
 .p-today-copy h2{
   margin:7px 0 6px;
   color:#304a37;
-  font:27px/1.08 'Kalam',serif;
+  font:27px/1.08 'Patrick Hand',serif;
   overflow-wrap:anywhere;
 }
 .p-today-copy>p{
@@ -173,7 +173,7 @@
 .p-today-minimum>p{
   margin:5px 0 0;
   color:#566d56;
-  font:15px/1.35 'Kalam',serif;
+  font:15px/1.35 'Patrick Hand',serif;
   overflow-wrap:anywhere;
 }
 .p-today-actions{
@@ -289,7 +289,7 @@
   min-height:56px;
   margin:36px 0 0;
   color:#263c30;
-  font:24px/1.04 'Kalam',serif;
+  font:24px/1.04 'Patrick Hand',serif;
   overflow-wrap:anywhere;
 }
 .p-goal-action{
@@ -317,7 +317,7 @@
   font-size:9px;
   letter-spacing:.2px;
 }
-.p-count>b{color:#3f6144;font:600 19px 'Kalam',serif;letter-spacing:0}
+.p-count>b{color:#3f6144;font:600 19px 'Patrick Hand',serif;letter-spacing:0}
 .p-count>span{color:#7d8b7c;font-size:8px}
 .p-count>small{
   margin-left:auto;
@@ -378,15 +378,15 @@
 
 /* Handwritten typography and readable mobile sizing inspired by the sketch reference */
 .p-shell{
-  font-family:'Kalam',sans-serif;
+  font-family:'Patrick Hand',sans-serif;
   font-size:15px;
   -webkit-font-smoothing:antialiased;
 }
-.p-shell button,.p-shell input,.p-shell select,.p-shell textarea{font-family:'Kalam',sans-serif}
+.p-shell button,.p-shell input,.p-shell select,.p-shell textarea{font-family:'Patrick Hand',sans-serif}
 .p-brand,.p-side-quote b,.p-hero h1,.p-sub h1,.p-section-head h2,
 .p-today-focus h2,.p-today-empty h2,.p-goal-title,.p-new>b,
 .p-quote p,.p-modal h2,.p-reflect-prompt>span,.p-history-card h2{
-  font-family:'Kalam',sans-serif;
+  font-family:'Patrick Hand',sans-serif;
 }
 @media(max-width:560px){
   .p-top{font-size:11px;letter-spacing:.5px}
@@ -492,4 +492,33 @@
   .p-modal h2{font-size:34px;line-height:1.05}
   .p-modal>p{font-size:13px;line-height:1.5}
   .p-modal input,.p-modal select{font-size:14px}
+}
+
+
+/* Mobile-first accessibility scale: prioritize legibility over decorative microtype */
+@media(max-width:560px){
+  .p-shell{font-family:'Patrick Hand',sans-serif;font-size:18px}
+  .p-shell :is(p,.p-goal-action,.p-history-item span,.p-history-card>p,.p-insight-week p,.p-insight-dark>span,.p-sub>p,.p-reflect-intro p,.p-reflect-aside>p){font-size:16px!important;line-height:1.45}
+  .p-shell :is(small,label,.p-section-tag,.p-kicker,.p-top,.p-goal-meta,.p-status-filters button,.p-filters button,.p-add-link,.p-dark-btn,.p-link,.p-count,.p-goal-log,.p-mobile-nav button span,.p-history-item small,.p-status-summary span,.p-reflect-foot>small,.p-reflect-history>div,.p-footer){font-size:13px!important;line-height:1.35}
+  .p-shell .p-art-meta,.p-shell .p-art-foot,.p-shell .p-scroll-bottom,.p-shell .p-scroll-index{font-size:11px!important}
+  .p-shell .p-hero h1{font-size:43px!important;line-height:1.04}
+  .p-shell .p-section-head h2,.p-shell .p-intentions .p-section-head h2{font-size:34px!important;line-height:1.12}
+  .p-shell .p-sub h1{font-size:48px!important;line-height:1.05}
+  .p-shell .p-goal-title{font-size:30px!important;line-height:1.08;min-height:64px}
+  .p-shell .p-new>b{font-size:27px!important;line-height:1.12}
+  .p-shell .p-count>b,.p-shell .p-stat>b{font-size:29px!important}
+  .p-shell .p-stat-feature>div>b{font-size:29px!important}
+  .p-shell .p-goal-state{font-size:12px!important;min-height:29px}
+  .p-shell .p-goal-action{font-size:15px!important;min-height:44px}
+  .p-shell .p-goal-log{font-size:15px!important;min-height:48px}
+  .p-shell .p-reflect-prompt>span{font-size:23px!important;line-height:1.25}
+  .p-shell .p-reflect-prompt>small{font-size:13px!important}
+  .p-shell .p-reflect-prompt textarea,.p-shell .p-reflect textarea,.p-shell .p-modal input,.p-shell .p-modal select{font-size:17px!important}
+  .p-shell .p-mobile-nav button{min-height:62px}
+  .p-shell .p-mobile-nav button span{font-size:14px!important}
+  .p-shell .p-filters button,.p-shell .p-status-filters button{min-height:46px;padding:0 15px}
+  .p-shell .p-dark-btn,.p-shell .p-add-link{min-height:48px}
+  .p-shell .p-today-copy>small,.p-shell .p-today-minimum>small{font-size:12px!important}
+  .p-shell .p-today-copy h2{font-size:29px!important}
+  .p-shell .p-today-copy>p,.p-shell .p-today-minimum>p{font-size:16px!important}
 }
