@@ -271,7 +271,7 @@ export function meaningfulPatterns(goals: Goal[], activity: Activity[], today = 
     const age = today.getTime() - Date.parse(item.date);
     return age >= 0 && age <= 7 * 24 * 60 * 60 * 1000 && (item.kind === 'step' || item.kind === 'minimum');
   });
-  if (recent.length) patterns.push('You recorded ' + recent.length + ' small actions in the past seven days.');
+  if (recent.length) patterns.push('You recorded ' + recent.length + (recent.length === 1 ? ' small action' : ' small actions') + ' in the past seven days.');
   for (const goal of goals) {
     const entries = activity
       .filter(item => item.goalId === goal.id || item.title.toLocaleLowerCase() === goal.title.toLocaleLowerCase())
