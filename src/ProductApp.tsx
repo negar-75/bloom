@@ -198,7 +198,7 @@ function TodayScreen({
 }
 
 function GoalCard({ goal, lastAction, onOpen, onLog }: {
-  goal: Goal; lastAction?: ActivityRecord; onOpen: () => void; onLog: () => void;
+  goal: Goal; lastAction?: ActivityRecordRecord; onOpen: () => void; onLog: () => void;
 }) {
   const progress = goal.target > 0 ? Math.min(100, Math.round(goal.progress / goal.target * 100)) : 0;
   return <article className={'goal-card goal-' + goal.color}>
@@ -349,7 +349,7 @@ function GrowthScreen({ data }: { data: BloomData }) {
   </div>;
 }
 
-function activityDescription(item: Activity) {
+function activityDescription(item: ActivityRecord) {
   if (item.kind === 'minimum') return 'You took the smallest version of the step.';
   if (item.kind === 'adjustment') return 'You adjusted the plan to make it more workable.';
   if (item.kind === 'paused') return 'You gave this intention a pause.';
@@ -359,7 +359,7 @@ function activityDescription(item: Activity) {
 }
 
 function GoalDetailModal({ goal, lastAction, onClose, onEdit, onLog, onComeBack, onStatus }: {
-  goal: Goal; lastAction?: Activity; onClose: () => void; onEdit: () => void;
+  goal: Goal; lastAction?: ActivityRecord; onClose: () => void; onEdit: () => void;
   onLog: (goal: Goal, kind: 'step' | 'minimum') => void; onComeBack: () => void;
   onStatus: (status: GoalStatus) => void;
 }) {
@@ -603,7 +603,7 @@ export default function ProductApp() {
 
   function logAction(goal: Goal, kind: 'step' | 'minimum') {
     if (goal.status !== 'active') return;
-    const activity: Activity = {
+    const activity: ActivityRecord = {
       id: newId(), goalId: goal.id, title: goal.title, amount: 1,
       unit: goal.unit, date: isoNow(), kind
     };
@@ -651,7 +651,7 @@ export default function ProductApp() {
 
   function updateGoalStatus(goal: Goal, status: GoalStatus) {
     const now = isoNow();
-    const kind: ActivityKind = status === 'paused' ? 'paused' : status === 'archived' ? 'archived' : 'resumed';
+    const kind: ActivityRecordKind = status === 'paused' ? 'paused' : status === 'archived' ? 'archived' : 'resumed';
     setData(current => ({
       ...current,
       goals: current.goals.map(item => item.id === goal.id ? { ...item, status, updatedAt: now } : item),
