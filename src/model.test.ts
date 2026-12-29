@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  goalsForToday, meaningfulPatterns, normalizeData, suggestComeback,
+  goalsForToday, initialDataForAccount, meaningfulPatterns, normalizeData, suggestComeback,
   weekActivityCounts, type Activity, type Goal
 } from './model';
 
@@ -96,5 +96,24 @@ describe('Growth evidence', () => {
 
   it('does not generate a personal pattern when there is no evidence', () => {
     expect(meaningfulPatterns([goal], [], new Date('2026-12-29T20:00:00.000Z'))).toEqual([]);
+  });
+});
+
+describe('Account-local data boundaries', () => {
+  it('keeps anonymous local data when the first account is connected', () => {
+    const local = normalizeData(legacy);
+    expect(initialDataForAccount(local, null, 'user-a').goals[0].id).toBe('legacy-1');
+  });
+
+  it('does not seed a new account with another account’s local garden', () => {
+    const local = normalizeData(legacy);
+    expect(initialDataForAccount(local, 'user-a', 'user-b')).toMatchObject({
+      schemaVersion: 2, displayName: 'My garden', goals: [], activity: [], checkIns: []
+    });
+  });
+
+  it('retains the same account’s local data if its remote row needs repair', () => {
+    const local = normalizeData(legacy);
+    expect(initialDataForAccount(local, 'user-a', 'user-a').goals[0].id).toBe('legacy-1');
   });
 });
