@@ -187,7 +187,8 @@ export function isScheduledToday(goal: Goal, date = new Date()): boolean {
 export function goalsForToday(goals: Goal[], date = new Date()): Goal[] {
   const active = goals.filter(goal => goal.status === 'active');
   const scheduled = active.filter(goal => isScheduledToday(goal, date));
-  return scheduled.length ? scheduled : active.filter(goal => goal.frequency === 'flexible').slice(0, 3);
+  const flexible = active.filter(goal => goal.frequency === 'flexible');
+  return [...scheduled, ...flexible.filter(goal => !scheduled.some(item => item.id === goal.id))].slice(0, 3);
 }
 
 export function lastActionForGoal(goal: Goal, activity: Activity[]): Activity | undefined {
