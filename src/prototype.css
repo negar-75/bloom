@@ -58,3 +58,20 @@
 @media(max-width:760px){.p-scroll-story{height:650px;margin:23px 0 0}.p-scroll-stage{top:12px;height:390px;min-height:350px}.p-scroll-copy{left:6%;top:13%;width:52%}.p-scroll-copy h2{font-size:clamp(36px,8vw,48px)}.p-scroll-copy p{max-width:170px;font-size:8px}.p-scroll-copy>span{margin-top:19px;font-size:6px}.p-scroll-tree-left{left:35%;width:86px;height:115px}.p-scroll-tree-right{right:0;width:95px;height:120px}.p-scroll-tree-middle{left:55%;width:150px;height:195px}.p-scroll-tree-coral{right:13%;width:85px;height:112px}.p-scroll-sun{right:14%;top:9%;width:82px;height:82px}.p-scroll-bottom{right:13px;bottom:14px;font-size:5px}.p-scroll-index{top:15px;right:15px}}
 @media(max-width:560px){.p-scroll-story{height:590px;margin-top:18px}.p-scroll-stage{top:10px;height:360px;min-height:330px;border-radius:13px}.p-scroll-stage:before{background:linear-gradient(90deg,rgba(244,242,232,.9) 0%,rgba(244,242,232,.77) 38%,rgba(244,242,232,.06) 76%,transparent 100%)}.p-scroll-copy{left:18px;top:15%;width:56%}.p-scroll-copy>small{font-size:5px;letter-spacing:1px}.p-scroll-copy h2{margin:13px 0 8px;font-size:36px}.p-scroll-copy p{max-width:148px;font-size:7px}.p-scroll-copy>span{gap:5px;margin-top:15px;font-size:5px;letter-spacing:.7px}.p-scroll-copy>span i{width:12px}.p-scroll-tree-left{left:29%;bottom:19%;width:72px;height:102px}.p-scroll-tree-right{right:-5%;bottom:18%;width:80px;height:105px}.p-scroll-tree-middle{left:46%;bottom:12%;width:130px;height:166px}.p-scroll-tree-coral{right:5%;bottom:14%;width:71px;height:95px}.p-scroll-sun{right:10%;top:11%;width:68px;height:68px}.p-ridge-back{left:23%;width:105%;height:40%}.p-ridge-front{left:54%;width:73%;height:39%}.p-meadow-back{left:15%;height:44%}.p-scroll-bottom{right:11px;bottom:12px;font-size:4px}.p-scroll-index{font-size:5px}}
 @media(prefers-reduced-motion:reduce){.p-parallax-layer,.p-scroll-copy{will-change:auto!important;transform:none!important}}
+
+/* Mobile QA refinements: clear card typography and comfortable touch controls */
+@media(max-width:560px){
+  .p-goal-plant{top:9px;right:8px;width:56px;height:56px}
+  .p-goal-plant svg{width:49px;height:52px}
+  .p-goal h3{max-width:92%;margin-top:48px}
+  .p-goal-foot{min-height:34px}
+  .p-step{gap:6px}
+  .p-step button{width:34px;height:34px;min-width:34px;font-size:16px}
+  .p-filters button{min-height:36px;padding:8px 12px;font-size:8px}
+  .p-add-link{min-height:36px;padding:0 10px}
+  .p-top>div button{width:34px;height:34px;min-width:34px}
+  .p-dark-btn{min-height:44px}
+  .p-link{min-height:44px;padding:0 2px}
+  .p-close{width:36px;height:36px}
+  .p-modal input,.p-modal select{min-height:44px}
+}
