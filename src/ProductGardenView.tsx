@@ -280,7 +280,8 @@ export default function ProductGardenView({
               <button className="p-link" onClick={() => onTabChange('Insights')}>Explore your growth <ArrowUpRight size={16}/></button>
             </div>
           </div>
-          <div className="p-hero-butterfly" aria-hidden="true"><ButterflyArt/></div>
+          <div className="p-butterfly-perch-leaf" aria-hidden="true"><span/></div>
+          <div className="p-hero-butterfly p-butterfly-perched" aria-hidden="true"><ButterflyArt/></div>
           <div className="p-hero-foreground-leaves" aria-hidden="true"><span/><span/><span/></div>
           <div className="p-hero-bottom-note">GROW AT YOUR OWN PACE <Leaf size={14}/></div>
         </section>
