@@ -198,7 +198,7 @@ function TodayScreen({
 }
 
 function GoalCard({ goal, lastAction, onOpen, onLog }: {
-  goal: Goal; lastAction?: ActivityRecordRecord; onOpen: () => void; onLog: () => void;
+  goal: Goal; lastAction?: ActivityRecord; onOpen: () => void; onLog: () => void;
 }) {
   const progress = goal.target > 0 ? Math.min(100, Math.round(goal.progress / goal.target * 100)) : 0;
   return <article className={'goal-card goal-' + goal.color}>
@@ -651,7 +651,7 @@ export default function ProductApp() {
 
   function updateGoalStatus(goal: Goal, status: GoalStatus) {
     const now = isoNow();
-    const kind: ActivityRecordKind = status === 'paused' ? 'paused' : status === 'archived' ? 'archived' : 'resumed';
+    const kind: ActivityKind = status === 'paused' ? 'paused' : status === 'archived' ? 'archived' : 'resumed';
     setData(current => ({
       ...current,
       goals: current.goals.map(item => item.id === goal.id ? { ...item, status, updatedAt: now } : item),
