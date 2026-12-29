@@ -33,6 +33,53 @@ function PlantArt({ small = false }: { small?: boolean }) {
   </svg>;
 }
 
+
+function HeroBranch({ className }: { className: string }) {
+  return <svg className={className} viewBox="0 0 430 520" fill="none" aria-hidden="true">
+    <path d="M37 510C93 427 103 348 151 281C194 220 247 164 368 37" stroke="#527b59" strokeWidth="5" strokeLinecap="round" opacity=".8"/>
+    <path d="M121 344C81 324 54 286 52 242M174 271C219 258 248 224 256 179M232 208C189 182 176 140 187 101M286 148C332 147 366 123 385 83" stroke="#527b59" strokeWidth="3" strokeLinecap="round" opacity=".72"/>
+    <g className="p-hero-leaf">
+      <path d="M57 247C8 236-8 193 8 151C57 160 83 202 57 247Z" fill="#78996f"/>
+      <path d="M15 163C34 191 46 218 57 247" stroke="#dce8d1" strokeWidth="2" opacity=".75"/>
+    </g>
+    <g className="p-hero-leaf">
+      <path d="M254 184C264 129 310 105 352 122C345 177 302 207 254 184Z" fill="#9bb58a"/>
+      <path d="M345 130C311 151 281 166 254 184" stroke="#edf2e5" strokeWidth="2" opacity=".8"/>
+    </g>
+    <g className="p-hero-leaf">
+      <path d="M190 105C161 64 176 20 213 0C250 39 240 83 190 105Z" fill="#5f8762"/>
+      <path d="M211 9C202 43 196 75 190 105" stroke="#dce8d1" strokeWidth="2" opacity=".75"/>
+    </g>
+    <g className="p-hero-leaf">
+      <path d="M145 294C94 296 64 263 68 221C118 211 155 244 145 294Z" fill="#b0c39a"/>
+      <path d="M76 228C101 251 122 272 145 294" stroke="#eff3e8" strokeWidth="2" opacity=".8"/>
+    </g>
+    <g className="p-hero-leaf">
+      <path d="M365 87C365 38 397 9 430 12C437 61 410 94 365 87Z" fill="#78996f"/>
+      <path d="M425 20C405 45 385 66 365 87" stroke="#e8efdf" strokeWidth="2" opacity=".75"/>
+    </g>
+  </svg>;
+}
+
+function ButterflyArt() {
+  return <svg className="p-butterfly-svg" viewBox="0 0 160 126" fill="none" aria-hidden="true">
+    <g className="p-butterfly-wing p-butterfly-wing-left">
+      <path d="M76 59C55 20 18 2 8 23C-4 49 23 72 69 70C43 76 31 97 48 109C65 118 77 91 80 68Z" fill="#dbe7d2" stroke="#56745d" strokeWidth="2"/>
+      <path d="M16 28C39 39 57 51 76 61M15 35C31 58 47 67 70 69M50 104C58 88 68 77 79 66" stroke="#91aa86" strokeWidth="1.5" strokeLinecap="round" opacity=".9"/>
+      <path d="M27 27C35 24 44 29 47 38C39 42 29 37 27 27Z" fill="#f3e7d4" opacity=".9"/>
+    </g>
+    <g className="p-butterfly-wing p-butterfly-wing-right">
+      <path d="M84 59C105 20 142 2 152 23C164 49 137 72 91 70C117 76 129 97 112 109C95 118 83 91 80 68Z" fill="#e9ddc9" stroke="#56745d" strokeWidth="2"/>
+      <path d="M144 28C121 39 103 51 84 61M145 35C129 58 113 67 90 69M110 104C102 88 92 77 81 66" stroke="#9eaa85" strokeWidth="1.5" strokeLinecap="round" opacity=".9"/>
+      <path d="M133 27C125 24 116 29 113 38C121 42 131 37 133 27Z" fill="#f5eee2" opacity=".95"/>
+    </g>
+    <path d="M79 51C74 39 68 31 60 26M81 51C86 39 92 31 100 26" stroke="#405c49" strokeWidth="1.8" strokeLinecap="round"/>
+    <path d="M79 52C76 65 77 79 81 91C85 79 86 65 82 52Z" fill="#405c49"/>
+    <circle cx="80" cy="48" r="3.5" fill="#405c49"/>
+    <path d="M78 91L73 100M83 91L88 100" stroke="#405c49" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>;
+}
+
 function Ring({ value }: { value: number }) {
   return <svg className="p-ring" viewBox="0 0 100 100" aria-label={value + '% grown'}>
     <circle cx="50" cy="50" r="41" fill="none" stroke="#e5e9dd" strokeWidth="7"/>
@@ -101,19 +148,26 @@ export default function ProductGardenView({
 
   useEffect(() => {
     const scene = scrollSceneRef.current;
-    if (!scene || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!scene) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
     const update = () => {
       raf = 0;
       const rect = scene.getBoundingClientRect();
-      const stage = scene.querySelector<HTMLElement>('.p-scroll-stage');
-      const travel = Math.max(1, scene.offsetHeight - (stage?.offsetHeight ?? 430));
-      const progress = Math.min(1, Math.max(0, (76 - rect.top) / travel));
+      const progress = Math.min(1, Math.max(0,
+        (window.innerHeight - rect.top) / (window.innerHeight + scene.offsetHeight)
+      ));
+      if (reducedMotion) return;
       const drift = progress - .5;
-      scene.style.setProperty('--far-shift', (drift * -28) + 'px');
-      scene.style.setProperty('--mid-shift', (drift * -62) + 'px');
-      scene.style.setProperty('--front-shift', (drift * -108) + 'px');
-      scene.style.setProperty('--copy-shift', (drift * 18) + 'px');
+      const flightY = 73 - progress * 45 + Math.sin(progress * Math.PI) * 4;
+      scene.style.setProperty('--flight-progress', progress.toFixed(4));
+      scene.style.setProperty('--flight-x', (11 + progress * 74) + '%');
+      scene.style.setProperty('--flight-y', flightY + '%');
+      scene.style.setProperty('--flight-tilt', (-15 + progress * 29) + 'deg');
+      scene.style.setProperty('--far-shift', (drift * -42) + 'px');
+      scene.style.setProperty('--mid-shift', (drift * -88) + 'px');
+      scene.style.setProperty('--front-shift', (drift * -132) + 'px');
+      scene.style.setProperty('--copy-shift', (drift * 22) + 'px');
     };
     const onScroll = () => { if (!raf) raf = window.requestAnimationFrame(update); };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -213,14 +267,47 @@ export default function ProductGardenView({
       </header>
 
       {tab === 'Garden' && <div className="p-content">
-        <section className="p-hero">
+        <section className="p-hero p-hero-immersive" aria-label="Welcome to Bloom">
+          <div className="p-hero-atmosphere" aria-hidden="true"/>
+          <HeroBranch className="p-hero-branch p-hero-branch-left"/>
+          <HeroBranch className="p-hero-branch p-hero-branch-right"/>
           <div className="p-hero-copy">
             <small className="p-kicker"><i/> A LITTLE MORE YOU, EVERY DAY</small>
-            <h1>Make room for<br/><em>your next bloom.</em></h1>
-            <p>A softer way to grow. Small intentions, tended with care.</p>
-            <div className="p-hero-actions"><button className="p-dark-btn" onClick={onCreate}><Plus size={16}/> Plant an intention</button><button className="p-link" onClick={() => onTabChange('Insights')}>Explore your growth <ArrowUpRight size={16}/></button></div>
+            <h1>There is no rush<br/><em>to become.</em></h1>
+            <p>Grow at your own pace. Small intentions, tended with care.</p>
+            <div className="p-hero-actions">
+              <button className="p-dark-btn" onClick={onCreate}><Plus size={16}/> Plant an intention</button>
+              <button className="p-link" onClick={() => onTabChange('Insights')}>Explore your growth <ArrowUpRight size={16}/></button>
+            </div>
           </div>
-          <div className="p-hero-art"><div className="p-halo"/><div className="p-orbit"/><span className="p-art-meta">A GARDEN IN MOTION <b>01 — 03</b></span><div className="p-soil"/><div className="p-plant p-plant-one"><PlantArt/></div><div className="p-plant p-plant-two"><PlantArt small/></div><div className="p-plant p-plant-three"><PlantArt small/></div><i className="p-float-dot dot-a"/><i className="p-float-dot dot-b"/><i className="p-float-dot dot-c"/><span className="p-art-foot">Every small act takes root.</span></div>
+          <div className="p-hero-butterfly" aria-hidden="true"><ButterflyArt/></div>
+          <div className="p-hero-foreground-leaves" aria-hidden="true"><span/><span/><span/></div>
+          <div className="p-hero-bottom-note">GROW AT YOUR OWN PACE <Leaf size={14}/></div>
+        </section>
+
+        <section className="p-scroll-story" ref={scrollSceneRef} aria-label="A layered view of your growing garden">
+          <div className="p-scroll-stage">
+            <div className="p-parallax-layer p-parallax-far" style={{ transform: 'translate3d(0,var(--far-shift,0px),0)' }}>
+              <div className="p-scroll-sun"/><div className="p-scroll-ridge p-ridge-back"/><div className="p-scroll-ridge p-ridge-front"/>
+              <div className="p-scroll-tree p-scroll-tree-left"><PlantArt small/></div><div className="p-scroll-tree p-scroll-tree-right"><PlantArt small/></div>
+              <span className="p-scroll-star p-scroll-star-one"/><span className="p-scroll-star p-scroll-star-two"/>
+            </div>
+            <div className="p-parallax-layer p-parallax-mid" style={{ transform: 'translate3d(0,var(--mid-shift,0px),0)' }}>
+              <div className="p-scroll-meadow p-meadow-back"/><div className="p-scroll-tree p-scroll-tree-middle"><PlantArt/></div><div className="p-scroll-tree p-scroll-tree-coral"><PlantArt small/></div>
+              <div className="p-scroll-flower p-flower-one"/><div className="p-scroll-flower p-flower-two"/>
+            </div>
+            <div className="p-parallax-layer p-parallax-front" style={{ transform: 'translate3d(0,var(--front-shift,0px),0)' }}>
+              <div className="p-scroll-meadow p-meadow-front"/><div className="p-scroll-grass p-grass-left"/><div className="p-scroll-grass p-grass-right"/><div className="p-scroll-leaf p-leaf-left"/><div className="p-scroll-leaf p-leaf-right"/>
+            </div>
+            <svg className="p-butterfly-trail" viewBox="0 0 1000 450" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1000" d="M110 330 C210 250 285 355 420 268 S650 102 850 125"/>
+            </svg>
+            <div className="p-scroll-butterfly" aria-hidden="true"><ButterflyArt/></div>
+            <div className="p-scroll-copy" style={{ transform: 'translate3d(0,var(--copy-shift,0px),0)' }}>
+              <small>THE ART OF GROWING · FIELD NOTE 01</small><h2>Slow growth<br/>is <em>still growth.</em></h2><p>Let the world unfold at its own pace. You can, too.</p><span><i/> A LITTLE FURTHER, A LITTLE CLOSER</span>
+            </div>
+            <div className="p-scroll-index">01 <i/> 03</div><div className="p-scroll-bottom">A WORLD THAT GROWS WITH YOU <Leaf size={13}/></div>
+          </div>
         </section>
 
         <section className="p-today-card">
@@ -249,27 +336,6 @@ export default function ProductGardenView({
             </div>
           </div> : <div className="p-today-empty"><span className="p-today-leaf"><Leaf size={18}/></span><div><small>A LITTLE SPACE, JUST FOR YOU</small><h2>{activeGoals.length ? 'Nothing is scheduled today.' : 'There is room for something to grow.'}</h2><p>{activeGoals.length ? 'Your intentions are resting until the days you chose. Leave this space open, or choose something yourself.' : 'Start with one intention. It does not need to be ambitious to matter.'}</p></div>{!activeGoals.length && <button className="p-dark-btn" onClick={onCreate}><Plus size={14}/> Plant your first intention</button>}</div>}
           {todayGoals.length > 1 && <div className="p-today-more"><span>ALSO ON YOUR MIND</span>{todayGoals.slice(1).map(goal => <button key={goal.id} onClick={() => onOpenGoal(goal)}>{goal.title}<ChevronRight size={13}/></button>)}</div>}
-        </section>
-
-        <section className="p-scroll-story" ref={scrollSceneRef} aria-label="A layered view of your growing garden">
-          <div className="p-scroll-stage">
-            <div className="p-parallax-layer p-parallax-far" style={{ transform: 'translate3d(0,var(--far-shift,0px),0)' }}>
-              <div className="p-scroll-sun"/><div className="p-scroll-ridge p-ridge-back"/><div className="p-scroll-ridge p-ridge-front"/>
-              <div className="p-scroll-tree p-scroll-tree-left"><PlantArt small/></div><div className="p-scroll-tree p-scroll-tree-right"><PlantArt small/></div>
-              <span className="p-scroll-star p-scroll-star-one"/><span className="p-scroll-star p-scroll-star-two"/>
-            </div>
-            <div className="p-parallax-layer p-parallax-mid" style={{ transform: 'translate3d(0,var(--mid-shift,0px),0)' }}>
-              <div className="p-scroll-meadow p-meadow-back"/><div className="p-scroll-tree p-scroll-tree-middle"><PlantArt/></div><div className="p-scroll-tree p-scroll-tree-coral"><PlantArt small/></div>
-              <div className="p-scroll-flower p-flower-one"/><div className="p-scroll-flower p-flower-two"/>
-            </div>
-            <div className="p-parallax-layer p-parallax-front" style={{ transform: 'translate3d(0,var(--front-shift,0px),0)' }}>
-              <div className="p-scroll-meadow p-meadow-front"/><div className="p-scroll-grass p-grass-left"/><div className="p-scroll-grass p-grass-right"/><div className="p-scroll-leaf p-leaf-left"/><div className="p-scroll-leaf p-leaf-right"/>
-            </div>
-            <div className="p-scroll-copy" style={{ transform: 'translate3d(0,var(--copy-shift,0px),0)' }}>
-              <small>THE ART OF GROWING · FIELD NOTE 01</small><h2>Slow growth<br/>is <em>still growth.</em></h2><p>Let the world unfold at its own pace. You can, too.</p><span><i/> A LITTLE FURTHER, A LITTLE CLOSER</span>
-            </div>
-            <div className="p-scroll-index">01 <i/> 03</div><div className="p-scroll-bottom">A WORLD THAT GROWS WITH YOU <Leaf size={13}/></div>
-          </div>
         </section>
 
         <section className="p-overview">
