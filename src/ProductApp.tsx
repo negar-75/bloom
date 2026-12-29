@@ -7,7 +7,7 @@ import {
   NotebookPen, Pause, Play, Plus, RotateCcw, Settings, ShieldCheck, Sparkles, Sprout,
   Sun, Target, TrendingUp, X
 } from 'lucide-react';
-import BloomPrototype from './Prototype';
+import ProductGardenView from './ProductGardenView';
 import {
   CATEGORIES, EMPTY_DATA, goalsForToday, initialDataForAccount, lastActionForGoal, localGreeting,
   meaningfulPatterns, normalizeData, suggestComeback, weekActivityCounts,
@@ -16,7 +16,7 @@ import {
   type Reflection, type ReflectionKind
 } from './model';
 
-type Tab = 'Today' | 'My Garden' | 'Reflect' | 'My Growth';
+type Tab = 'Garden' | 'Insights' | 'Reflect';
 type Draft = {
   title: string; category: Category; why: string; desiredOutcome: string;
   action: string; minimumAction: string; frequency: Frequency; days: string[];
@@ -510,7 +510,7 @@ function SettingsModal({ data, email, syncStatus, client, onClose, onRename, onA
 
 export default function ProductApp() {
   const [data, setData] = useState<BloomData>(readStoredData);
-  const [tab, setTab] = useState<Tab>('Today');
+  const [tab, setTab] = useState<Tab>('Garden');
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [draft, setDraft] = useState<Draft>(blankDraft);
@@ -743,46 +743,23 @@ export default function ProductApp() {
     setToast('Your garden name has been saved.');
   }
 
-  const nav = [
-    { label: 'Today' as Tab, icon: Sun, note: 'Your next small step' },
-    { label: 'My Garden' as Tab, icon: Sprout, note: 'Intentions and plans' },
-    { label: 'Reflect' as Tab, icon: BookOpen, note: 'A moment for yourself' },
-    { label: 'My Growth' as Tab, icon: TrendingUp, note: 'Your story over time' }
-  ];
-  const statusLabel = syncStatus === 'synced' ? 'Synced' : syncStatus === 'syncing' ? 'Saving' : syncStatus === 'loading' ? 'Connecting' : syncStatus === 'error' ? 'Needs attention' : 'On this device';
-
-  return <div className="bloom-app">
-    <aside className="bloom-sidebar">
-      <a className="bloom-wordmark" href="/" aria-label="Bloom home"><span className="wordmark-icon"><Flower2 size={20}/></span><span>bloom<em>.</em></span></a>
-      <div className="sidebar-garden-name"><span><Leaf size={17}/></span><div><b>{data.displayName}</b><small>YOUR PRIVATE SPACE</small></div></div>
-      <p className="sidebar-label">YOUR SPACE</p>
-      <nav className="primary-nav">{nav.map(item => { const Icon = item.icon; return <button key={item.label} className={tab === item.label ? 'active' : ''} onClick={() => setTab(item.label)}><Icon size={18}/><span>{item.label}</span>{tab === item.label && <i/>}</button>; })}</nav>
-      <div className="sidebar-bottom-quote"><div className="sidebar-botanical"><Sprout size={78} strokeWidth={0.8}/></div><b>Become,<br/><em>at your own pace.</em></b><small>Growth is not a race.</small></div>
-      <button className="sidebar-settings" onClick={() => setSettingsOpen(true)}><Settings size={17}/> Your account & data</button>
-      <div className="sidebar-sync"><span className={'sync-dot sync-' + syncStatus}/><span>{statusLabel}</span></div>
-    </aside>
-
-    <div className="bloom-main">
-      <header className="bloom-topbar">
-        <div className="topbar-context"><span>YOUR PERSONAL GROWTH SPACE</span><b>/ {tab.toUpperCase()}</b></div>
-        <div className="topbar-actions"><span className="topbar-date"><Sun size={14}/>{new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span><button className="topbar-settings" onClick={() => setSettingsOpen(true)} aria-label="Open account and settings"><Settings size={18}/></button></div>
-      </header>
-
-      <main className="bloom-content">
-        {tab === 'Today' && <TodayScreen data={data} onLog={logAction} onCreate={openCreate} onReflect={() => setTab('Reflect')} onComeBack={goal => setComebackGoalId(goal.id)} onQuickMood={saveQuickMood} onOpenGoal={goal => setDetailGoalId(goal.id)} onGarden={() => setTab('My Garden')}/>}
-        {tab === 'My Garden' && <GardenScreen data={data} onCreate={openCreate} onOpenGoal={goal => setDetailGoalId(goal.id)} onLog={goal => logAction(goal, 'step')}/>}
-        {tab === 'Reflect' && <ReflectScreen data={data} onSave={saveReflection}/>}
-        {tab === 'My Growth' && <GrowthScreen data={data}/>}
-      </main>
-      <footer className="bloom-footer"><span>bloom<em>.</em> · A softer way to grow.</span><span>MADE FOR THE IN-BETWEEN MOMENTS <Leaf size={13}/></span></footer>
-    </div>
-
-    <nav className="mobile-bottom-nav" aria-label="Main navigation">{nav.map(item => { const Icon = item.icon; return <button key={item.label} className={tab === item.label ? 'active' : ''} onClick={() => setTab(item.label)}><Icon size={19}/><span>{item.label}</span></button>; })}</nav>
-
+  return <>
+    <ProductGardenView
+      data={data}
+      tab={tab}
+      onTabChange={setTab}
+      onCreate={openCreate}
+      onLog={logAction}
+      onOpenGoal={goal => setDetailGoalId(goal.id)}
+      onComeBack={goal => setComebackGoalId(goal.id)}
+      onSaveReflection={saveReflection}
+      onSettings={() => setSettingsOpen(true)}
+      syncStatus={syncStatus}
+    />
     {editorOpen && <GoalEditor draft={draft} setDraft={setDraft} step={editorStep} setStep={setEditorStep} editing={!!editingGoal} onClose={() => setEditorOpen(false)} onSave={saveGoal}/>}
     {detailGoal && <GoalDetailModal goal={detailGoal} lastAction={lastActionForGoal(detailGoal, data.activity)} onClose={() => setDetailGoalId(null)} onEdit={() => openEdit(detailGoal)} onLog={logAction} onComeBack={() => { setComebackGoalId(detailGoal.id); setDetailGoalId(null); }} onStatus={status => updateGoalStatus(detailGoal, status)}/>}
     {comebackGoal && <ComeBackModal goal={comebackGoal} onClose={() => setComebackGoalId(null)} onApply={applyComeback}/>}
     {settingsOpen && <SettingsModal data={data} email={email} syncStatus={syncStatus} client={client} onClose={() => setSettingsOpen(false)} onRename={renameGarden} onAuthChange={handleAuth} onSignOut={() => void signOut()} message={message} setMessage={setMessage}/>}
     {toast && <div className="bloom-toast" role="status"><CheckCircle2 size={16}/>{toast}</div>}
-  </div>;
+  </>;
 }
