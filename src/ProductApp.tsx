@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createClient, type SupabaseClient, type Session } from '@supabase/supabase-js';
 import {
-  Archive, ArrowRight, ArrowUpRight, BookOpen, CalendarDays,
+  Activity, Archive, ArrowRight, ArrowUpRight, BookOpen, CalendarDays,
   Check, CheckCircle2, Circle, Clock3, Cloud, CloudOff, Download, Flower2, Heart,
   Leaf, Lightbulb, LogOut, MoreHorizontal,
   NotebookPen, Pause, Play, Plus, RotateCcw, Settings, ShieldCheck, Sparkles, Sprout,
@@ -11,7 +11,7 @@ import BloomPrototype from './Prototype';
 import {
   CATEGORIES, EMPTY_DATA, goalsForToday, lastActionForGoal, localGreeting,
   meaningfulPatterns, normalizeData, suggestComeback, weekActivityCounts,
-  type Activity, type Barrier, type BloomData, type Category,
+  type Activity as ActivityRecord, type ActivityKind, type Barrier, type BloomData, type Category,
   type ComebackSuggestion, type Frequency, type Goal, type GoalStatus,
   type Reflection, type ReflectionKind
 } from './model';
@@ -198,7 +198,7 @@ function TodayScreen({
 }
 
 function GoalCard({ goal, lastAction, onOpen, onLog }: {
-  goal: Goal; lastAction?: Activity; onOpen: () => void; onLog: () => void;
+  goal: Goal; lastAction?: ActivityRecord; onOpen: () => void; onLog: () => void;
 }) {
   const progress = goal.target > 0 ? Math.min(100, Math.round(goal.progress / goal.target * 100)) : 0;
   return <article className={'goal-card goal-' + goal.color}>
