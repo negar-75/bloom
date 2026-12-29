@@ -504,3 +504,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .today-quiet-card>.button{margin-left:53px}
   .quick-mood-save{align-items:flex-start;flex-direction:column;gap:3px}
 }
+
+/* Minimum comfortable touch sizes for mobile controls */
+@media(max-width:680px){
+  .button{min-height:44px}
+  .topbar-settings{width:44px;height:44px}
+  .section-heading-action .button{min-height:44px}
+  .focus-card-buttons .button{min-height:44px}
+  .mood-picker button{min-height:44px}
+  .filter-group button,.category-filters button{min-height:44px}
+  .goal-card-log{min-height:44px}
+  .small-log-button{width:44px;height:44px}
+  .reflect-kind-tabs button{min-height:44px}
+  .weekday-picker button{width:44px;height:44px}
+  .product-modal .icon-button{width:44px;height:44px}
+  .editor-fields input,.editor-fields select,.settings-field input,.settings-auth input{min-height:44px}
+  .focus-card-buttons .button{padding:0 10px}
+}
