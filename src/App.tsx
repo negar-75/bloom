@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState,type FormEvent} from 'react';
 import {createClient,type SupabaseClient} from '@supabase/supabase-js';
-import {Activity,BookOpen,Check,Cloud,Flower2,Heart,Leaf,Plus,Settings,Sprout,Sun,Target,Trash2,TrendingUp} from 'lucide-react';
+import {Activity,BookOpen,Check,Cloud,Flower2,Heart,Leaf,Plus,Settings,Sprout,Sun,Trash2,TrendingUp} from 'lucide-react';
 type Cat='Body'|'Mind'|'Growth'|'Relationships'|'Personal';type Goal={id:string;title:string;category:Cat;target:number;unit:string;progress:number;color:string};type Checkin={id:string;mood:string;note:string;date:string};type Action={id:string;title:string;amount:number;unit:string;date:string};type Data={displayName:string;goals:Goal[];checkIns:Checkin[];activity:Action[]};type Tab='Garden'|'Journey'|'Check-in'|'Settings';
 const cats:Cat[]=['Body','Mind','Growth','Relationships','Personal'],em:Record<Cat,string>={Body:'🌿',Mind:'🌙',Growth:'🌱',Relationships:'🌷',Personal:'☀️'},moods=[['Radiant','☀️'],['Good','🌼'],['Okay','🌿'],['Low','🌧️'],['Tender','🌙']],key='bloom-data-v1',uid=()=>crypto.randomUUID(),fmt=(s:string)=>new Date(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const initial:Data={displayName:'My garden',goals:[{id:'a',title:'Feel stronger',category:'Body',target:12,unit:'workouts',progress:5,color:'sage'},{id:'b',title:'Read more books',category:'Mind',target:10,unit:'chapters',progress:3,color:'lavender'},{id:'c',title:'Learn something new',category:'Growth',target:8,unit:'hours',progress:2,color:'peach'}],checkIns:[],activity:[]};
