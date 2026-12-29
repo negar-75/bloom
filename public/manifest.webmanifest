@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Bloom — A softer way to grow",
+  "short_name": "Bloom",
+  "description": "A calm personal space for intentions, reflection and growth.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#f5f3ec",
+  "theme_color": "#18352b",
+  "categories": ["lifestyle", "health", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
