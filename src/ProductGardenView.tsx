@@ -1,0 +1,282 @@
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { ArrowUpRight, BookOpen, Check, ChevronRight, CirclePlus, Flower2, Leaf, Plus, RotateCcw, Settings, ShieldCheck, Sparkles, Sprout, TrendingUp } from 'lucide-react';
+import './prototype.css';
+import './product-prototype.css';
+import {
+  CATEGORIES, goalsForToday, meaningfulPatterns, weekActivityCounts,
+  type BloomData, type Barrier, type Goal, type GoalStatus, type Reflection, type ReflectionKind
+} from './model';
+
+type Tab = 'Garden' | 'Insights' | 'Reflect';
+type Props = {
+  data: BloomData;
+  tab: Tab;
+  onTabChange: (tab: Tab) => void;
+  onCreate: () => void;
+  onLog: (goal: Goal, kind: 'step' | 'minimum') => void;
+  onOpenGoal: (goal: Goal) => void;
+  onComeBack: (goal: Goal) => void;
+  onSaveReflection: (reflection: Reflection) => void;
+  onSettings: () => void;
+  syncStatus: 'local' | 'loading' | 'synced' | 'syncing' | 'error';
+};
+
+function PlantArt({ small = false }: { small?: boolean }) {
+  return <svg className={small ? 'p-plant-art p-small' : 'p-plant-art'} viewBox="0 0 170 190" fill="none" aria-hidden="true">
+    <path d="M84 178C81 147 91 119 83 90C78 70 67 52 51 39M86 139C109 124 120 104 126 80M82 153C59 142 44 126 37 105M85 97C101 73 101 49 88 26" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M52 42C29 39 18 21 25 7C48 9 61 24 52 42Z" fill="currentColor"/>
+    <path d="M125 82C131 57 150 48 164 57C159 81 141 93 125 82Z" fill="currentColor" opacity=".8"/>
+    <path d="M38 107C16 110 4 95 8 79C29 76 43 88 38 107Z" fill="currentColor" opacity=".8"/>
+    <path d="M88 29C72 13 76 -3 90 -13C106 4 105 19 88 29Z" fill="currentColor"/>
+    <path d="M84 179C65 180 53 184 47 188M84 179C102 179 115 184 122 188" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity=".55"/>
+  </svg>;
+}
+
+function Ring({ value }: { value: number }) {
+  return <svg className="p-ring" viewBox="0 0 100 100" aria-label={value + '% grown'}>
+    <circle cx="50" cy="50" r="41" fill="none" stroke="#e5e9dd" strokeWidth="7"/>
+    <circle cx="50" cy="50" r="41" fill="none" stroke="#b9d778" strokeWidth="7" strokeLinecap="round" strokeDasharray="258" strokeDashoffset={258 - 2.58 * value} transform="rotate(-90 50 50)"/>
+    <text x="50" y="49" textAnchor="middle" className="p-ring-num">{value}%</text>
+    <text x="50" y="62" textAnchor="middle" className="p-ring-label">GROWN</text>
+  </svg>;
+}
+
+const todayKey = (date: Date) => date.toDateString();
+const shortDate = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Recently' : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
+const makeId = () => globalThis.crypto?.randomUUID?.() ?? 'reflection-' + Date.now();
+
+export default function ProductGardenView({
+  data, tab, onTabChange, onCreate, onLog, onOpenGoal, onComeBack,
+  onSaveReflection, onSettings, syncStatus
+}: Props) {
+  const [category, setCategory] = useState('All');
+  const [status, setStatus] = useState<GoalStatus | 'all'>('active');
+  const [kind, setKind] = useState<ReflectionKind>('evening');
+  const [mood, setMood] = useState('Okay');
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const scrollSceneRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const scene = scrollSceneRef.current;
+    if (!scene || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const rect = scene.getBoundingClientRect();
+      const stage = scene.querySelector<HTMLElement>('.p-scroll-stage');
+      const travel = Math.max(1, scene.offsetHeight - (stage?.offsetHeight ?? 430));
+      const progress = Math.min(1, Math.max(0, (76 - rect.top) / travel));
+      const drift = progress - .5;
+      scene.style.setProperty('--far-shift', (drift * -28) + 'px');
+      scene.style.setProperty('--mid-shift', (drift * -62) + 'px');
+      scene.style.setProperty('--front-shift', (drift * -108) + 'px');
+      scene.style.setProperty('--copy-shift', (drift * 18) + 'px');
+    };
+    const onScroll = () => { if (!raf) raf = window.requestAnimationFrame(update); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const activeGoals = useMemo(() => data.goals.filter(goal => goal.status === 'active'), [data.goals]);
+  const todayGoals = useMemo(() => goalsForToday(data.goals), [data.goals]);
+  const trackedGoals = data.goals.filter(goal => goal.status !== 'archived');
+  const average = trackedGoals.length
+    ? Math.round(trackedGoals.reduce((sum, goal) => sum + Math.min(goal.progress / goal.target, 1), 0) / trackedGoals.length * 100)
+    : 0;
+  const reached = trackedGoals.filter(goal => goal.progress >= goal.target).length;
+  const weekCounts = weekActivityCounts(data.activity);
+  const weekTotal = weekCounts.reduce((sum, count) => sum + count, 0);
+  const maxBars = Math.max(1, ...weekCounts);
+  const weekDays = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - (6 - index));
+    return { label: date.toLocaleDateString(undefined, { weekday: 'short' }), date: todayKey(date), isToday: index === 6 };
+  });
+  const visibleGoals = data.goals.filter(goal =>
+    (status === 'all' || goal.status === status) &&
+    (category === 'All' || goal.category === category)
+  );
+  const bars = weekCounts.map((count, index) => ({
+    count, day: weekDays[index], height: Math.max(count ? 10 : 3, (count / maxBars) * 100)
+  }));
+  const completedThisWeek = weekTotal;
+  const savedCount = data.checkIns.filter(item => item.kind === kind).length;
+
+  const promptSets: Record<ReflectionKind, { key: string; title: string; hint: string }[]> = {
+    morning: [
+      { key: 'focus', title: 'What matters to me today?', hint: 'One thing is enough.' },
+      { key: 'obstacle', title: 'What might get in my way?', hint: 'Naming it can make it easier to work around.' }
+    ],
+    evening: [
+      { key: 'well', title: 'What went well today?', hint: 'It can be something very small.' },
+      { key: 'learned', title: 'What did I learn?', hint: 'About the day, your energy or yourself.' },
+      { key: 'grateful', title: 'What am I grateful for?', hint: 'A moment, a person, or something you noticed.' }
+    ],
+    weekly: [
+      { key: 'helped', title: 'What helped me follow through?', hint: 'Notice the conditions that made it easier.' },
+      { key: 'difficult', title: 'What made things difficult?', hint: 'A barrier is information, not a verdict.' },
+      { key: 'adjust', title: 'Which intention could use an adjustment?', hint: 'You are allowed to change the plan.' },
+      { key: 'proud', title: 'What am I proud of?', hint: 'Include the small returns.' }
+    ]
+  };
+  const reflectionTitles: Record<ReflectionKind, string> = {
+    morning: 'A little clarity for the day',
+    evening: 'A gentle close to the day',
+    weekly: 'A wider view of your week'
+  };
+  const patterns = meaningfulPatterns(data.goals, data.activity);
+  const recent = data.activity.slice(0, 8);
+  const done = data.goals.filter(goal => goal.progress >= goal.target && goal.status !== 'archived').length;
+  const nav = [
+    { name: 'Garden' as Tab, icon: Sprout },
+    { name: 'Insights' as Tab, icon: TrendingUp },
+    { name: 'Reflect' as Tab, icon: BookOpen }
+  ];
+  const syncLabel = syncStatus === 'synced' ? 'YOUR GARDEN IS SYNCED' : syncStatus === 'syncing' ? 'SAVING YOUR GARDEN' : syncStatus === 'loading' ? 'CONNECTING YOUR GARDEN' : syncStatus === 'error' ? 'SYNC NEEDS ATTENTION' : 'SAVED ON THIS DEVICE';
+
+  function saveReflection(event: FormEvent) {
+    event.preventDefault();
+    onSaveReflection({ id: makeId(), mood, date: new Date().toISOString(), kind, note: '', answers });
+    setAnswers({});
+    setMood('Okay');
+  }
+
+  return <div className="p-shell">
+    <aside className="p-sidebar">
+      <a href="/" className="p-brand"><span><Flower2 size={21}/></span>bloom<span className="p-dot">.</span></a>
+      <div className="p-garden-label"><span><Leaf size={17}/></span><div><b>{data.displayName || 'My little world'}</b><small>PERSONAL GROWTH SPACE</small></div><ChevronRight size={14}/></div>
+      <small className="p-nav-caption">YOUR SPACE</small>
+      <nav>{nav.map(item => { const Icon = item.icon; return <button key={item.name} className={tab === item.name ? 'active' : ''} onClick={() => onTabChange(item.name)}><Icon size={18}/>{item.name}<i/></button>; })}</nav>
+      <div className="p-side-quote"><div className="p-side-plant"><PlantArt/></div><b>There is no rush<br/>to become.</b><small>Grow at your own pace.</small></div>
+      <div className="p-side-foot">01 / 03 <span>THE BLOOM METHOD</span></div>
+      <button className="p-sidebar-account" onClick={onSettings}><Settings size={15}/> Account & data</button>
+    </aside>
+
+    <main className="p-main">
+      <header className="p-top">
+        <span>YOUR SPACE <b>/ {tab.toUpperCase()}</b></span>
+        <div><i/> {syncLabel} <button type="button" onClick={onSettings} aria-label="Open account and settings">{(data.displayName || 'N').slice(0, 1).toUpperCase()}</button></div>
+      </header>
+
+      {tab === 'Garden' && <div className="p-content">
+        <section className="p-hero">
+          <div className="p-hero-copy">
+            <small className="p-kicker"><i/> A LITTLE MORE YOU, EVERY DAY</small>
+            <h1>Make room for<br/><em>your next bloom.</em></h1>
+            <p>A softer way to grow. Small intentions, tended with care.</p>
+            <div className="p-hero-actions"><button className="p-dark-btn" onClick={onCreate}><Plus size={16}/> Plant an intention</button><button className="p-link" onClick={() => onTabChange('Insights')}>Explore your growth <ArrowUpRight size={16}/></button></div>
+          </div>
+          <div className="p-hero-art"><div className="p-halo"/><div className="p-orbit"/><span className="p-art-meta">A GARDEN IN MOTION <b>01 — 03</b></span><div className="p-soil"/><div className="p-plant p-plant-one"><PlantArt/></div><div className="p-plant p-plant-two"><PlantArt small/></div><div className="p-plant p-plant-three"><PlantArt small/></div><i className="p-float-dot dot-a"/><i className="p-float-dot dot-b"/><i className="p-float-dot dot-c"/><span className="p-art-foot">Every small act takes root.</span></div>
+        </section>
+
+        <section className="p-today-card">
+          <div className="p-today-heading"><small>YOUR GARDEN · TODAY</small><span>{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span></div>
+          {todayGoals.length ? <div className="p-today-focus">
+            <span className="p-today-leaf"><Leaf size={18}/></span>
+            <div><small>ONE THING WORTH TENDING</small><h2>{todayGoals[0].title}</h2><p>{todayGoals[0].action || todayGoals[0].minimumAction}</p></div>
+            <div className="p-today-actions"><button className="p-dark-btn" onClick={() => onLog(todayGoals[0], 'step')}><Check size={14}/> I did this</button><button className="p-link" onClick={() => onLog(todayGoals[0], 'minimum')}>Smallest version</button><button className="p-link" onClick={() => onComeBack(todayGoals[0])}><RotateCcw size={14}/> Make it gentler</button></div>
+          </div> : <div className="p-today-empty"><span className="p-today-leaf"><Leaf size={18}/></span><div><small>A LITTLE SPACE, JUST FOR YOU</small><h2>{activeGoals.length ? 'Nothing is scheduled today.' : 'There is room for something to grow.'}</h2><p>{activeGoals.length ? 'Your intentions are resting until the days you chose. Leave this space open, or choose something yourself.' : 'Start with one intention. It does not need to be ambitious to matter.'}</p></div>{!activeGoals.length && <button className="p-dark-btn" onClick={onCreate}><Plus size={14}/> Plant your first intention</button>}</div>}
+          {todayGoals.length > 1 && <div className="p-today-more"><span>ALSO ON YOUR MIND</span>{todayGoals.slice(1).map(goal => <button key={goal.id} onClick={() => onOpenGoal(goal)}>{goal.title}<ChevronRight size={13}/></button>)}</div>}
+        </section>
+
+        <section className="p-scroll-story" ref={scrollSceneRef} aria-label="A layered view of your growing garden">
+          <div className="p-scroll-stage">
+            <div className="p-parallax-layer p-parallax-far" style={{ transform: 'translate3d(0,var(--far-shift,0px),0)' }}>
+              <div className="p-scroll-sun"/><div className="p-scroll-ridge p-ridge-back"/><div className="p-scroll-ridge p-ridge-front"/>
+              <div className="p-scroll-tree p-scroll-tree-left"><PlantArt small/></div><div className="p-scroll-tree p-scroll-tree-right"><PlantArt small/></div>
+              <span className="p-scroll-star p-scroll-star-one"/><span className="p-scroll-star p-scroll-star-two"/>
+            </div>
+            <div className="p-parallax-layer p-parallax-mid" style={{ transform: 'translate3d(0,var(--mid-shift,0px),0)' }}>
+              <div className="p-scroll-meadow p-meadow-back"/><div className="p-scroll-tree p-scroll-tree-middle"><PlantArt/></div><div className="p-scroll-tree p-scroll-tree-coral"><PlantArt small/></div>
+              <div className="p-scroll-flower p-flower-one"/><div className="p-scroll-flower p-flower-two"/>
+            </div>
+            <div className="p-parallax-layer p-parallax-front" style={{ transform: 'translate3d(0,var(--front-shift,0px),0)' }}>
+              <div className="p-scroll-meadow p-meadow-front"/><div className="p-scroll-grass p-grass-left"/><div className="p-scroll-grass p-grass-right"/><div className="p-scroll-leaf p-leaf-left"/><div className="p-scroll-leaf p-leaf-right"/>
+            </div>
+            <div className="p-scroll-copy" style={{ transform: 'translate3d(0,var(--copy-shift,0px),0)' }}>
+              <small>THE ART OF GROWING · FIELD NOTE 01</small><h2>Slow growth<br/>is <em>still growth.</em></h2><p>Let the world unfold at its own pace. You can, too.</p><span><i/> A LITTLE FURTHER, A LITTLE CLOSER</span>
+            </div>
+            <div className="p-scroll-index">01 <i/> 03</div><div className="p-scroll-bottom">A WORLD THAT GROWS WITH YOU <Leaf size={13}/></div>
+          </div>
+        </section>
+
+        <section className="p-overview">
+          <div className="p-section-head"><div><small>YOUR GROWING SEASON</small><h2>A little progress, <em>beautifully counted.</em></h2></div><span>YOUR GARDEN · TODAY</span></div>
+          <div className="p-stats">
+            <article className="p-stat-feature"><Ring value={average}/><div><small>OVERALL GROWTH</small><b>{average}%</b><span>Your efforts are taking shape.</span></div><Sparkles className="p-spark"/></article>
+            <article className="p-stat"><span className="p-stat-icon"><Sprout size={17}/></span><small>ACTIVE INTENTIONS</small><b>{String(activeGoals.length).padStart(2, '0')}</b><span>Things you are nurturing</span></article>
+            <article className="p-stat"><span className="p-stat-icon p-icon-rose"><Flower2 size={17}/></span><small>IN FULL BLOOM</small><b>{String(done).padStart(2, '0')}</b><span>First markers reached</span></article>
+            <article className="p-week"><div><b>YOUR WEEK</b><small>7 DAYS</small></div><div className="p-bars">{bars.map((bar, index) => <i key={index} className={bar.day.isToday ? 'today' : ''} style={{ height: bar.height + '%', animationDelay: index * 80 + 'ms' }}/>)}</div><div className="p-days">{bars.map((bar, index) => <i key={index}>{bar.day.label.slice(0, 1)}</i>)}</div><span className="p-week-total">{weekTotal} small actions recorded</span></article>
+          </div>
+        </section>
+
+        <section className="p-intentions">
+          <div className="p-section-head"><div><small>THE THINGS YOU'RE TENDING</small><h2>Your intentions<span>.</span></h2></div><button className="p-add-link" onClick={onCreate}><CirclePlus size={17}/> Add new</button></div>
+          <div className="p-filters">{['All', ...CATEGORIES].map(item => <button key={item} className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item === 'All' ? 'Everything' : item}</button>)}</div>
+          <div className="p-status-filters" aria-label="Filter intentions by status">{(['active', 'paused', 'archived', 'all'] as const).map(item => <button key={item} className={status === item ? 'active' : ''} onClick={() => setStatus(item)}>{item === 'all' ? 'All statuses' : item[0].toUpperCase() + item.slice(1)}</button>)}</div>
+          <div className="p-goals">{visibleGoals.map((goal, index) => {
+            const pct = Math.min(100, Math.round(goal.progress / goal.target * 100));
+            const tone = goal.color === 'lavender' || goal.color === 'terracotta' ? 'rose' : goal.color === 'sand' ? 'lime' : 'moss';
+            return <article key={goal.id} className={'p-goal p-tone-' + tone} style={{ animationDelay: index * 70 + 'ms' }}>
+              <button className="p-goal-open" onClick={() => onOpenGoal(goal)} aria-label={'Open intention ' + goal.title}>
+                <span className="p-goal-meta"><b>{goal.category.toUpperCase()}</b><span>{goal.status.toUpperCase()}</span></span>
+                <span className="p-goal-plant"><PlantArt small/></span>
+                <span className="p-goal-title">{goal.title}</span><span className="p-count"><b>{goal.progress}</b> / {goal.target} {goal.unit}</span>
+                <span className="p-track"><i style={{ width: pct + '%' }}/></span>
+                <span className="p-goal-foot"><span>{pct}% nurtured</span>{pct === 100 ? <b className="p-done"><Check size={13}/> IN BLOOM</b> : <span className="p-goal-status">{goal.status === 'active' ? 'GROWING' : goal.status.toUpperCase()}</span>}</span>
+              </button>
+              {goal.status === 'active' && <button className="p-goal-log" onClick={() => onLog(goal, 'step')} aria-label={'Log a step for ' + goal.title}><Plus size={15}/> Log a step</button>}
+            </article>;
+          })}
+          <button className="p-new" onClick={onCreate}><span><Plus size={22}/></span><b>Something new<br/>is taking shape.</b><small>Make a little room for it <ArrowUpRight size={13}/></small></button></div>
+          {!visibleGoals.length && <p className="p-empty">Nothing in this view yet. You can change the filters or add a new intention.</p>}
+        </section>
+
+        <section className="p-quote"><b>“</b><div><small>A NOTE TO COME BACK TO</small><p>You don't have to bloom all at once.<br/><em>Even the quiet days are part of your becoming.</em></p></div><i>bloom.</i></section>
+      </div>}
+
+      {tab === 'Insights' && <div className="p-content p-sub">
+        <small className="p-section-tag">THE SHAPE OF YOUR PROGRESS</small><h1>Your growth,<br/><em>in its own rhythm.</em></h1><p>A gentle look at the things you've been tending. Only recorded actions appear here.</p>
+        <div className="p-insights p-insights-product">
+          <article className="p-insight-dark"><small>SMALL ACTIONS · LAST 7 DAYS</small><b>{weekTotal}</b><span>{weekTotal === 0 ? 'There is no target to catch up with. A new beginning is always available.' : 'A collection of moments that add up.'}</span><Ring value={Math.min(100, weekTotal * 10)}/></article>
+          <article className="p-insight-list"><small>YOUR INTENTIONS</small>{activeGoals.length ? activeGoals.map(goal => <div key={goal.id}><span>{goal.title}</span><b>{Math.min(100, Math.round(goal.progress / goal.target * 100))}%</b><i><em style={{ width: Math.min(100, goal.progress / goal.target * 100) + '%' }}/></i></div>) : <p className="p-insight-empty">Your active intentions will appear here when you plant one.</p>}</article>
+          <article className="p-insight-week"><small>A WEEK OF SHOWING UP</small><div className="p-big-bars">{bars.map((bar, index) => <i key={index} className={bar.day.isToday ? 'today' : ''} style={{ height: bar.height + '%' }}/>)}</div><div className="p-insight-days">{bars.map(bar => <span key={bar.day.date}>{bar.day.label}</span>)}</div><p>Consistency isn't a straight line. It's returning, again and again.</p></article>
+          <article className="p-history-card"><small>PATTERNS, NOT GRADES</small><h2>What your history can show.</h2>{patterns.length ? patterns.slice(0, 5).map((pattern, index) => <p key={index}><Leaf size={14}/>{pattern}</p>) : <p><Leaf size={14}/>As you record small actions, this space will reflect what is actually happening in your garden. No guesses, no generic labels.</p>}</article>
+          <article className="p-history-card"><small>YOUR RECENT STEPS</small><h2>A record of the little things.</h2>{recent.length ? recent.map(item => <div className="p-history-item" key={item.id}><span>{item.title}</span><small>{item.kind === 'minimum' ? 'Smallest version' : item.kind === 'adjustment' ? 'Plan adjusted' : item.kind === 'paused' ? 'Intention paused' : item.kind === 'resumed' ? 'Intention resumed' : item.kind === 'archived' ? 'Intention archived' : 'Step recorded'} · {shortDate(item.date)}</small></div>) : <p className="p-insight-empty">Your first small action will appear here. It does not need to be a big one.</p>}</article>
+          <article className="p-history-card"><small>CHANGES ARE PROGRESS TOO</small><h2>Every intention has seasons.</h2><div className="p-status-summary"><span>{activeGoals.length} active</span><span>{data.goals.filter(goal => goal.status === 'paused').length} paused</span><span>{data.goals.filter(goal => goal.status === 'archived').length} archived</span></div><p>You can change direction, take a pause or begin again. All of it belongs to your growth.</p>{data.checkIns[0] && <blockquote>{data.checkIns[0].mood} · {shortDate(data.checkIns[0].date)}<br/>{data.checkIns[0].note || Object.values(data.checkIns[0].answers).find(Boolean) || 'A moment you chose to keep.'}</blockquote>}</article>
+          <article className="p-history-card"><small>PRIVATE MOMENTS</small><h2>Reflections saved.</h2><b className="p-history-number">{data.checkIns.length}</b><p>Moments you chose to notice and keep.</p><button className="p-link" onClick={() => onTabChange('Reflect')}>Visit your reflections <ArrowUpRight size={14}/></button></article>
+        </div>
+      </div>}
+
+      {tab === 'Reflect' && <div className="p-content p-sub">
+        <small className="p-section-tag">A MOMENT TO PAUSE</small><h1>Come back<br/><em>to yourself.</em></h1><p>There's nothing to fix right now. Just notice how you feel.</p>
+        <div className="p-reflect-layout">
+          <form className="p-reflect p-reflect-product" onSubmit={saveReflection}>
+            <div className="p-reflection-tabs" role="tablist" aria-label="Reflection type">{(['morning', 'evening', 'weekly'] as ReflectionKind[]).map(item => <button type="button" key={item} role="tab" aria-selected={kind === item} className={kind === item ? 'active' : ''} onClick={() => setKind(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</div>
+            <div className="p-reflect-intro"><small>{kind.toUpperCase()} REFLECTION · {savedCount} SAVED</small><h2>{reflectionTitles[kind]}</h2><p>Reflection is optional. There is no perfect answer, and no need to write every day.</p></div>
+            <label className="p-mood-label">HOW ARE YOU FEELING?</label>
+            <div className="p-moods">{['Radiant', 'Good', 'Okay', 'Low', 'Tender'].map((item, index) => <button type="button" key={item} className={mood === item ? 'active' : ''} onClick={() => setMood(item)}><i className={'mood-' + index}/><b>{item}</b></button>)}</div>
+            {promptSets[kind].map((prompt, index) => <label className="p-reflect-prompt" key={prompt.key}><span><b>{String(index + 1).padStart(2, '0')}</b>{prompt.title}</span><small>{prompt.hint}</small><textarea rows={3} value={answers[prompt.key] ?? ''} onChange={event => setAnswers(current => ({ ...current, [prompt.key]: event.target.value }))} placeholder="Write a few words, or leave this blank..."/></label>)}
+            <div className="p-reflect-foot"><small><ShieldCheck size={14}/> Your reflections stay private to your Bloom account.</small><button className="p-dark-btn" type="submit"><Check size={15}/> Save this moment</button></div>
+          </form>
+          <aside className="p-reflect-aside"><div className="p-reflect-art"><PlantArt/></div><small>A NOTE TO YOURSELF</small><h2>You are allowed to<br/><em>be a work in progress.</em></h2><p>Some days bring clarity. Others only bring questions. Both belong in your story.</p><div className="p-reflect-history"><b>Your recent moments</b>{data.checkIns.slice(0, 4).map(item => <div key={item.id}><span>{item.mood}</span><small>{shortDate(item.date)}</small></div>)}{!data.checkIns.length && <small>Your reflections will gently collect here.</small>}</div></aside>
+        </div>
+      </div>}
+
+      <footer className="p-footer"><span>Bloom — a softer way to grow.</span><span>MADE FOR THE IN-BETWEEN MOMENTS <Leaf size={13}/></span></footer>
+    </main>
+
+    <nav className="p-mobile-nav" aria-label="Main navigation">{nav.map(item => { const Icon = item.icon; return <button key={item.name} className={tab === item.name ? 'active' : ''} onClick={() => onTabChange(item.name)}><Icon size={19}/><span>{item.name}</span></button>; })}</nav>
+    <div className="p-toast-region" aria-live="polite"/>
+  </div>;
+}
