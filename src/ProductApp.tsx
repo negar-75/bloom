@@ -715,10 +715,27 @@ export default function ProductApp() {
   }
 
   async function signOut() {
-    if (!client) return;
+    if (!client || !userId) return;
+    if (!cloudReady) {
+      setMessage('Bloom is still connecting your garden. Please wait until it has loaded before signing out.');
+      return;
+    }
+    setSyncStatus('syncing');
+    const { error: saveError } = await client.from('bloom_user_data').upsert(
+      { user_id: userId, payload: data, updated_at: isoNow() },
+      { onConflict: 'user_id' }
+    );
+    if (saveError) {
+      setSyncStatus('error');
+      setMessage('Bloom could not confirm the latest cloud save. Export a backup and try again before signing out.');
+      return;
+    }
     const { error } = await client.auth.signOut();
-    if (error) { setMessage(error.message); return; }
-    setSettingsOpen(false); setToast('Signed out. Your copy on this device is still here.');
+    if (error) { setSyncStatus('error'); setMessage(error.message); return; }
+    setData(normalizeData(EMPTY_DATA));
+    setSettingsOpen(false);
+    setMessage('');
+    setToast('Signed out. Your private garden remains in your account.');
   }
 
   function renameGarden(name: string) {
