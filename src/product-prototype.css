@@ -1051,3 +1051,255 @@
 @media(prefers-reduced-motion:reduce){
   .p-goal-book-flip,.p-goal-art-fitness,.p-goal-art-career{animation:none!important}
 }
+
+
+/* Mobile Garden: discrete viewport pages with soft cross-scene fades. */
+@media(max-width:560px){
+  .p-shell .p-content.p-garden-pages{
+    display:block;
+    width:100%;
+    max-width:none;
+    height:calc(100svh - 62px - env(safe-area-inset-bottom));
+    height:calc(100dvh - 62px - env(safe-area-inset-bottom));
+    min-height:0;
+    margin:0;
+    padding:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+    scroll-snap-type:y mandatory;
+    scroll-behavior:smooth;
+    scroll-padding:0;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .p-shell .p-content.p-garden-pages::-webkit-scrollbar{display:none}
+  .p-shell .p-garden-pages>.p-garden-page{
+    position:relative;
+    display:flex;
+    flex:0 0 100%;
+    flex-direction:column;
+    width:100%;
+    height:100%;
+    min-height:100%;
+    margin:0!important;
+    padding:20px 18px;
+    scroll-snap-align:start;
+    scroll-snap-stop:always;
+    opacity:.68;
+    transform:scale(.985);
+    transition:opacity .48s ease,transform .56s cubic-bezier(.2,.7,.2,1),filter .48s ease;
+    filter:saturate(.88);
+    background:var(--bloom-paper);
+    border-radius:0;
+  }
+  .p-shell .p-garden-pages>.p-garden-page.is-current{
+    opacity:1;
+    transform:scale(1);
+    filter:saturate(1);
+  }
+
+  /* Screen 1 — welcome */
+  .p-shell .p-garden-pages>.p-garden-page-intro{
+    display:flex;
+    width:100%;
+    height:100%;
+    min-height:100%;
+    padding:30px 22px 72px;
+    margin:0!important;
+    border:0;
+    border-radius:0;
+    overflow:hidden;
+    scroll-snap-align:start;
+  }
+  .p-garden-page-intro .p-hero-copy{width:100%;max-width:100%}
+  .p-garden-page-intro .p-hero-bottom-note{left:22px;bottom:19px}
+
+  /* Screen 2 — field note. Full-bleed illustration, fade between panels. */
+  .p-shell .p-garden-pages>.p-garden-page-note{
+    display:block;
+    width:100%;
+    height:100%;
+    min-height:100%;
+    padding:0;
+    margin:0!important;
+    overflow:hidden;
+    background:#e2eadf;
+  }
+  .p-garden-page-note .p-scroll-stage{
+    position:relative;
+    top:auto;
+    width:100%;
+    height:100%;
+    min-height:0;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+  }
+  .p-garden-page-note .p-scroll-copy{
+    left:22px;
+    top:13%;
+    width:min(78%,330px);
+    max-width:330px;
+  }
+
+  /* Screens 3–4 — one focus per screen, no extra page-length stacking. */
+  .p-shell .p-garden-pages>.p-garden-page-today{
+    justify-content:center;
+    padding:28px 20px;
+    overflow-y:auto;
+    background:linear-gradient(150deg,#f8f6ef 0%,#edf1e8 100%);
+  }
+  .p-garden-page-today .p-today-card{width:100%;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+  .p-garden-page-today .p-today-heading{margin-bottom:20px}
+  .p-garden-page-today .p-today-focus{gap:14px}
+  .p-garden-page-today .p-today-actions{margin-top:12px}
+  .p-shell .p-garden-pages>.p-garden-page-overview{
+    justify-content:center;
+    padding:28px 18px;
+    background:linear-gradient(145deg,#f7f6ef 0%,#e8eee3 100%);
+  }
+  .p-garden-page-overview .p-overview{width:100%;margin:0}
+  .p-garden-page-overview .p-section-head{align-items:flex-start;margin-bottom:20px}
+  .p-garden-page-overview .p-section-head h2{font-size:32px;line-height:1.04}
+  .p-garden-page-overview .p-section-head>span{display:none}
+  .p-garden-page-overview .p-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .p-garden-page-overview .p-stats article{min-height:138px;padding:13px;border-radius:14px}
+  .p-garden-page-overview .p-stat-feature{grid-column:1/-1;min-height:146px}
+  .p-garden-page-overview .p-stat-feature>div>span,.p-garden-page-overview .p-stat>span:last-child{font-size:12px;line-height:1.35}
+
+  /* Screen 5 — goals live together on their own screen. Extra goals scroll here, not through the whole app. */
+  .p-shell .p-garden-pages>.p-garden-page-goals{
+    display:flex;
+    gap:0;
+    padding:19px 14px 20px;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+    background:#f5f4ed;
+  }
+  .p-garden-page-goals .p-section-head{flex:none;align-items:center;margin:0 2px 9px}
+  .p-garden-page-goals .p-section-head>div>small{font-size:10px}
+  .p-garden-page-goals .p-section-head h2{font-size:34px;line-height:1}
+  .p-garden-page-goals .p-add-link{min-height:40px;padding:0 10px;font-size:12px}
+  .p-garden-page-goals .p-filters{
+    flex:none;
+    gap:6px;
+    margin:0;
+    padding:3px 0 9px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:none;
+  }
+  .p-garden-page-goals .p-filters::-webkit-scrollbar{display:none}
+  .p-garden-page-goals .p-filters button{min-height:34px;padding:0 11px;font-size:11px;white-space:nowrap}
+  .p-garden-page-goals .p-status-filters{
+    flex:none;
+    display:flex;
+    gap:7px;
+    margin:0 0 7px;
+    padding:0 0 4px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:none;
+  }
+  .p-garden-page-goals .p-status-filters::-webkit-scrollbar{display:none}
+  .p-garden-page-goals .p-status-filters button{min-height:30px;padding:0 10px;font-size:10px;white-space:nowrap}
+  .p-garden-page-goals .p-goals{
+    flex:1 0 auto;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-auto-rows:minmax(178px,1fr);
+    align-content:start;
+    align-items:stretch;
+    gap:16px 10px;
+    padding:12px 0 6px;
+  }
+  .p-garden-page-goals .p-goal{
+    display:flex;
+    min-width:0;
+    min-height:178px;
+    height:100%;
+    margin-top:0;
+    padding:12px 11px 11px;
+    border-radius:13px;
+    overflow:visible;
+    animation:none;
+  }
+  .p-garden-page-goals .p-goal-open{
+    display:flex;
+    width:100%;
+    height:100%;
+    min-height:0;
+    overflow:hidden;
+    border-radius:9px;
+  }
+  .p-garden-page-goals .p-goal-meta{
+    min-height:22px;
+    max-width:65%;
+    justify-content:flex-start;
+    font-size:9px;
+    letter-spacing:.6px;
+  }
+  .p-garden-page-goals .p-goal-meta>b{font-size:9px;line-height:1.15}
+  .p-garden-page-goals .p-goal-status-outside{
+    position:absolute;
+    z-index:8;
+    top:-11px;
+    right:12px;
+    display:inline-flex;
+    min-height:22px;
+    padding:0 8px;
+    border:1px solid #dfe5d8;
+    border-radius:20px;
+    background:#f5f4ed;
+    color:#4f7652;
+    font-size:9px;
+    line-height:1;
+    letter-spacing:.45px;
+    white-space:nowrap;
+    box-shadow:0 2px 5px rgba(37,61,42,.06);
+    pointer-events:none;
+  }
+  .p-garden-page-goals .p-goal-status-outside.p-state-paused{background:#fbf5e9;color:#9a8055;border-color:#e4d7bf}
+  .p-garden-page-goals .p-goal-status-outside.p-state-archived{background:#f8efec;color:#9a7770;border-color:#e4d5d0}
+  .p-garden-page-goals .p-goal-plant{top:29px;right:6px;width:62px;height:60px}
+  .p-garden-page-goals .p-goal-plant .p-goal-art{width:100%;height:100%}
+  .p-garden-page-goals .p-goal-title{max-width:95%;min-height:0;margin:27px 0 4px;font-size:22px;line-height:1.02}
+  .p-garden-page-goals .p-goal-action{
+    min-height:35px;
+    max-width:100%;
+    margin:4px 0 7px;
+    overflow:hidden;
+    font-size:11px;
+    line-height:1.35;
+    -webkit-line-clamp:2;
+  }
+  .p-garden-page-goals .p-count{gap:4px;margin-top:auto;padding-top:7px;font-size:10px}
+  .p-garden-page-goals .p-count>b{font-size:17px}
+  .p-garden-page-goals .p-count>span{font-size:9px}
+  .p-garden-page-goals .p-count>small{font-size:8px}
+  .p-garden-page-goals .p-track{height:4px;margin-top:7px}
+  .p-garden-page-goals .p-goal-log{min-height:34px;margin-top:7px;font-size:11px}
+  .p-garden-page-goals .p-new{display:none}
+  .p-garden-page-goals .p-empty{font-size:14px}
+  .p-shell .p-garden-pages>.p-garden-page-quote{
+    justify-content:center;
+    padding:24px;
+    background:linear-gradient(145deg,#e9efe5,#f7f5ed);
+  }
+  .p-garden-page-quote .p-quote{width:100%;margin:0;padding:22px 16px;border-radius:14px}
+}
+@media(max-width:380px){
+  .p-shell .p-garden-pages>.p-garden-page-goals{padding-right:11px;padding-left:11px}
+  .p-garden-page-goals .p-goals{gap:15px 8px;grid-auto-rows:minmax(166px,1fr)}
+  .p-garden-page-goals .p-goal{min-height:166px;padding:10px}
+  .p-garden-page-goals .p-goal-plant{width:54px;height:52px}
+  .p-garden-page-goals .p-goal-title{font-size:20px}
+  .p-garden-page-goals .p-goal-action{font-size:10px}
+  .p-garden-page-goals .p-count>small{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .p-shell .p-garden-pages>.p-garden-page{transition:none!important;transform:none!important;opacity:1!important;filter:none!important}
+  .p-shell .p-content.p-garden-pages{scroll-behavior:auto}
+}
