@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bloom-app-shell-v5';
+const CACHE_NAME = 'bloom-app-shell-v6';
 const PRECACHE_URLS = ['/', '/manifest.webmanifest', '/icons/icon.svg', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
