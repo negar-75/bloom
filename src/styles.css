@@ -521,3 +521,117 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .editor-fields input,.editor-fields select,.settings-field input,.settings-auth input{min-height:44px}
   .focus-card-buttons .button{padding:0 10px}
 }
+
+
+/* Bloom type scale across every page, modal and interactive window. */
+:root,body,button,input,textarea,select{
+  font-family:'Manrope',sans-serif;
+}
+.product-modal,.product-modal *,.modal-backdrop{
+  font-family:'Manrope',sans-serif!important;
+}
+.product-modal :is(h1,h2,h3,.editor-review b,.detail-plan p,.comeback-suggestion h3){
+  font-family:'Cormorant Garamond',Georgia,serif!important;
+}
+.product-modal h2,.product-modal h3{
+  letter-spacing:-.025em;
+}
+.product-modal .eyebrow{
+  font-size:11px;
+  line-height:1.45;
+  letter-spacing:1.2px;
+  font-weight:800;
+}
+.goal-editor h2,.comeback-modal h2,.settings-modal h2{
+  margin:14px 0 10px;
+  font:500 42px/1 'Cormorant Garamond',Georgia,serif!important;
+  letter-spacing:-.035em;
+}
+.editor-step-label{
+  margin-top:14px;
+  font-size:12px;
+  line-height:1.4;
+  letter-spacing:1.1px;
+}
+.editor-description{
+  margin:0 0 22px;
+  color:#718173;
+  font-size:15px;
+  line-height:1.65;
+}
+.editor-fields{gap:17px}
+.editor-fields label,.settings-field{
+  color:#5f7562;
+  font-size:12px;
+  line-height:1.5;
+  letter-spacing:.075em;
+  font-weight:800;
+}
+.editor-fields input,.editor-fields select,.settings-field input,.settings-auth input{
+  min-height:50px;
+  margin-top:8px;
+  padding:0 13px;
+  border-radius:9px;
+  color:#314d3a;
+  font-size:16px;
+  line-height:1.4;
+  font-family:'Manrope',sans-serif;
+}
+.editor-fields textarea{
+  min-height:94px;
+  margin-top:8px;
+  padding:12px 13px;
+  border-radius:9px;
+  color:#314d3a;
+  font:400 16px/1.6 'Manrope',sans-serif;
+}
+.editor-fields input::placeholder,.editor-fields textarea::placeholder,.settings-auth input::placeholder{
+  color:#9ba79a;
+  font-size:15px;
+}
+.label-soft{font-size:10px;letter-spacing:.04em}
+.weekday-picker{gap:8px}
+.weekday-picker legend{
+  margin-bottom:8px;
+  color:#5f7562;
+  font-size:12px;
+  letter-spacing:.075em;
+}
+.weekday-picker button{
+  width:42px;height:42px;
+  font:600 13px 'Manrope',sans-serif;
+}
+.gentle-prompt-box{gap:12px;padding:14px}
+.gentle-prompt-box p{font-size:14px;line-height:1.65}
+.editor-review{gap:6px;padding:15px;border-radius:10px}
+.editor-review small{margin-top:7px;font-size:11px;letter-spacing:.09em}
+.editor-review b{font-size:17px;line-height:1.4}
+.editor-actions{margin-top:23px;padding-top:16px}
+.editor-actions .button{min-height:48px;padding:0 18px;font-size:14px}
+.product-modal :is(input,textarea,select):focus{
+  border-color:#a9bea0;
+  box-shadow:0 0 0 3px rgba(139,168,126,.13);
+}
+@media(max-width:560px){
+  .modal-backdrop{padding:12px}
+  .product-modal{
+    width:100%;
+    max-height:calc(100dvh - 24px);
+    padding:29px 18px 18px;
+    border-radius:17px;
+  }
+  .goal-editor h2,.comeback-modal h2,.settings-modal h2{
+    margin:13px 0 9px;
+    font-size:38px!important;
+    line-height:1.02;
+  }
+  .editor-description{margin-bottom:19px;font-size:14px;line-height:1.6}
+  .editor-fields{gap:15px}
+  .editor-fields label,.settings-field{font-size:12px}
+  .editor-fields input,.editor-fields select,.settings-field input,.settings-auth input{
+    min-height:50px;font-size:16px;
+  }
+  .editor-fields textarea{min-height:86px;font-size:16px}
+  .editor-actions{gap:8px;margin-top:18px}
+  .editor-actions .button{min-height:48px;padding:0 14px;font-size:14px}
+}
