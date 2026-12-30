@@ -866,3 +866,16 @@
   .p-butterfly-perched{animation:none!important}
   .p-butterfly-perched .p-butterfly-wing{animation:none!important}
 }
+
+
+/* Keep the existing illustration; give the perched butterfly more presence. */
+.p-butterfly-perched{width:clamp(100px,10.5vw,154px)}
+@media(max-width:820px){
+  .p-butterfly-perched{width:114px}
+}
+@media(max-width:560px){
+  .p-butterfly-perched{width:84px}
+}
+@media(max-width:380px){
+  .p-butterfly-perched{width:76px}
+}
