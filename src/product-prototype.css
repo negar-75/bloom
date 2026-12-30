@@ -1489,7 +1489,7 @@
   .p-bottom-tab-bar button:focus-visible { outline: 2px solid #6f8b6d; outline-offset: 2px; }
 
   .p-shell .p-content.p-garden-pages {
-    --p-opening-screen-height: calc(100dvh - 62px - env(safe-area-inset-top) - 78px - env(safe-area-inset-bottom));
+    --p-opening-screen-height: calc(100dvh - 62px - env(safe-area-inset-top));
     box-sizing: border-box;
     height: auto;
     min-height: 0;
@@ -1523,6 +1523,11 @@
 
   .p-shell .p-content.p-garden-pages > .p-garden-page-intro {
     padding: 28px 22px 40px;
+  }
+
+  .p-garden-page-intro .p-hero-bottom-note,
+  .p-garden-page-note .p-scroll-bottom {
+    bottom: calc(96px + env(safe-area-inset-bottom));
   }
 
   .p-shell .p-content.p-garden-pages > .p-garden-page-note {
