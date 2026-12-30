@@ -187,7 +187,6 @@ export default function ProductGardenView({
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
-    gardenPagesRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [tab]);
 
   useEffect(() => {
@@ -216,13 +215,12 @@ export default function ProductGardenView({
       scene.style.setProperty('--front-shift', (drift * -132) + 'px');
       scene.style.setProperty('--copy-shift', (drift * 22) + 'px');
     };
-    const scrollTarget = scene.closest('.p-content.p-garden-pages') ?? window;
     const onScroll = () => { if (!raf) raf = window.requestAnimationFrame(update); };
-    scrollTarget.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     update();
     return () => {
-      scrollTarget.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (raf) window.cancelAnimationFrame(raf);
     };
@@ -244,7 +242,7 @@ export default function ProductGardenView({
         .filter(entry => entry.isIntersecting && entry.intersectionRatio >= .5)
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (current) setCurrent(current.target);
-    }, { root: gardenPagesRef.current, threshold: [.25, .5, .7, .9] });
+    }, { root: null, threshold: [.25, .5, .7, .9] });
     pages.forEach(page => observer.observe(page));
     return () => observer.disconnect();
   }, [tab]);
@@ -478,6 +476,15 @@ export default function ProductGardenView({
 
       <footer className="p-footer"><span>Bloom — a softer way to grow.</span><span>MADE FOR THE IN-BETWEEN MOMENTS <Leaf size={13}/></span></footer>
     </main>
+
+    <nav className="p-bottom-tab-bar" aria-label="Main navigation">
+      {nav.map(item => {
+        const Icon = item.icon;
+        return <button type="button" key={item.name} className={tab === item.name ? 'active' : ''} onClick={() => onTabChange(item.name)} aria-current={tab === item.name ? 'page' : undefined}>
+          <Icon size={21}/><span>{item.name}</span>
+        </button>;
+      })}
+    </nav>
 
     {showInstallHelp && <div className="p-install-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowInstallHelp(false); }}>
       <section className="p-install-dialog" role="dialog" aria-modal="true" aria-labelledby="p-install-title">
