@@ -147,7 +147,6 @@ export default function ProductGardenView({
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
   const isIosDevice = typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-  const gardenScrollRef = useRef<HTMLDivElement | null>(null);
   const scrollSceneRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -186,37 +185,22 @@ export default function ProductGardenView({
   }
 
   useEffect(() => {
-    if (tab !== 'Garden') return;
-    const root = gardenScrollRef.current;
-    const scene = scrollSceneRef.current;
-    if (!root || !scene) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isMobile = window.matchMedia('(max-width: 560px)').matches;
-    let raf = 0;
-    let observer: IntersectionObserver | null = null;
-    const pages = Array.from(root.querySelectorAll<HTMLElement>('.p-garden-page'));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [tab]);
 
-    if (isMobile && !reducedMotion && 'IntersectionObserver' in window) {
-      pages[0]?.classList.add('is-current');
-      observer = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio >= .58) {
-            pages.forEach((page) => page.classList.toggle('is-current', page === entry.target));
-          }
-        }
-      }, { root, threshold: [.35, .58, .78] });
-      pages.forEach((page) => observer?.observe(page));
-    } else {
-      pages.forEach((page, index) => page.classList.toggle('is-current', index === 0));
-    }
+  useEffect(() => {
+    if (tab !== 'Garden') return;
+    const scene = scrollSceneRef.current;
+    if (!scene) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0;
 
     const update = () => {
       raf = 0;
       const rect = scene.getBoundingClientRect();
-      const rootRect = root.getBoundingClientRect();
-      const progressStart = isMobile ? root.clientHeight - (rect.top - rootRect.top) : window.innerHeight - rect.top;
+      const progressStart = window.innerHeight - rect.top;
       const progress = Math.min(1, Math.max(0,
-        progressStart / (isMobile ? root.clientHeight + scene.offsetHeight : window.innerHeight + scene.offsetHeight)
+        progressStart / (window.innerHeight + scene.offsetHeight)
       ));
       if (reducedMotion) return;
       const drift = progress - .5;
@@ -231,15 +215,12 @@ export default function ProductGardenView({
       scene.style.setProperty('--copy-shift', (drift * 22) + 'px');
     };
     const onScroll = () => { if (!raf) raf = window.requestAnimationFrame(update); };
-    root.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     update();
     return () => {
-      root.removeEventListener('scroll', onScroll);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
-      observer?.disconnect();
       if (raf) window.cancelAnimationFrame(raf);
     };
   }, [tab]);
@@ -331,7 +312,7 @@ export default function ProductGardenView({
         </div>
       </header>
 
-      {tab === 'Garden' && <div className="p-content p-garden-pages" ref={gardenScrollRef}>
+      {tab === 'Garden' && <div className="p-content p-garden-pages">
         <section className="p-hero p-hero-immersive p-garden-page p-garden-page-intro" aria-label="Welcome to Bloom">
           <div className="p-hero-atmosphere" aria-hidden="true"/>
           <HeroBranch className="p-hero-branch p-hero-branch-left"/>
