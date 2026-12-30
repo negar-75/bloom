@@ -34,6 +34,44 @@ function PlantArt({ small = false }: { small?: boolean }) {
 }
 
 
+function GoalArt({ goal }: { goal: Goal }) {
+  const descriptor = [goal.title, goal.category, goal.action].filter(Boolean).join(' ').toLowerCase();
+  if (/read|book|chapter|novel|literature|study/.test(descriptor)) {
+    return <svg className="p-goal-art p-goal-art-book" viewBox="0 0 100 82" fill="none" aria-hidden="true">
+      <path d="M50 24C36 14 21 13 8 18V64C24 59 39 61 50 73C61 61 76 59 92 64V18C79 13 64 14 50 24Z" fill="#eaf0e4" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"/>
+      <path d="M50 24V73" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+      <path d="M15 27C26 24 36 27 44 32M15 37C27 34 36 37 44 42M15 48C27 45 36 48 44 53" stroke="#90a98a" strokeWidth="1.5" strokeLinecap="round"/>
+      <path d="M56 32C65 26 75 25 85 28M56 42C65 36 75 35 85 38M56 53C65 47 75 46 85 49" stroke="#90a98a" strokeWidth="1.5" strokeLinecap="round"/>
+      <g className="p-goal-book-flip"><path d="M50 24C62 16 77 14 92 18V64C76 59 62 61 50 73V24Z" fill="#f8faf4" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/><path d="M57 32C67 26 77 25 85 28M57 43C67 37 77 36 85 39M57 54C67 48 77 47 85 50" stroke="#91a88b" strokeWidth="1.4" strokeLinecap="round"/></g>
+      <path d="M11 15C22 10 38 12 50 20C62 12 78 10 89 15" stroke="#b6c5a5" strokeWidth="1.5" strokeLinecap="round"/>
+    </svg>;
+  }
+  if (/workout|work out|gym|strength|exercise|fitness|run|running|body|muscle|train/.test(descriptor)) {
+    return <svg className="p-goal-art p-goal-art-fitness" viewBox="0 0 100 82" fill="none" aria-hidden="true">
+      <path d="M22 30V52M15 34V48M8 38V44M78 30V52M85 34V48M92 38V44M22 41H78" stroke="currentColor" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M34 22C43 17 57 17 66 22M34 60C43 65 57 65 66 60" stroke="#9bb58b" strokeWidth="1.5" strokeLinecap="round"/>
+      <circle cx="50" cy="41" r="27" stroke="#b8c9aa" strokeWidth="1.2" strokeDasharray="2 5"/>
+    </svg>;
+  }
+  if (/relationship|friend|family|partner|connect|love|social/.test(descriptor)) {
+    return <svg className="p-goal-art p-goal-art-connection" viewBox="0 0 100 82" fill="none" aria-hidden="true">
+      <path d="M50 67C43 52 33 37 22 26M50 67C56 50 67 34 80 22" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+      <path d="M24 28C9 25 8 12 17 8C25 5 31 12 31 18C36 10 46 11 48 19C51 29 38 37 24 28Z" fill="#c6d6b8" stroke="currentColor" strokeWidth="1.4"/>
+      <path d="M76 25C63 23 61 11 70 7C78 4 84 11 84 17C89 9 98 11 99 19C100 28 87 34 76 25Z" fill="#e5c7ba" stroke="#9a8276" strokeWidth="1.4" transform="translate(-5 0)"/>
+      <path d="M50 67V76M39 76H61" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+    </svg>;
+  }
+  if (/career|work|business|project|professional|finance/.test(descriptor)) {
+    return <svg className="p-goal-art p-goal-art-career" viewBox="0 0 100 82" fill="none" aria-hidden="true">
+      <path d="M50 8L57 29L79 30L62 44L68 66L50 53L32 66L38 44L21 30L43 29L50 8Z" fill="#e8ecdc" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
+      <circle cx="50" cy="39" r="8" fill="#c4d2b2" stroke="currentColor" strokeWidth="1.4"/>
+      <path d="M50 2V9M13 68L20 62M87 68L80 62" stroke="#9cb391" strokeWidth="1.7" strokeLinecap="round"/>
+    </svg>;
+  }
+  return <PlantArt small/>;
+}
+
+
 function HeroBranch({ className }: { className: string }) {
   return <svg className={className} viewBox="0 0 430 520" fill="none" aria-hidden="true">
     <path d="M37 510C93 427 103 348 151 281C194 220 247 164 368 37" stroke="#527b59" strokeWidth="5" strokeLinecap="round" opacity=".8"/>
@@ -258,7 +296,8 @@ export default function ProductGardenView({
 
     <main className="p-main">
       <header className="p-top">
-        <span>YOUR SPACE <b>/ {tab.toUpperCase()}</b></span>
+        <span className="p-top-location">YOUR SPACE <b>/ {tab.toUpperCase()}</b></span>
+        <nav className="p-inline-nav" aria-label="Main navigation">{nav.map(item => { const Icon = item.icon; return <button type="button" key={item.name} className={tab === item.name ? 'active' : ''} onClick={() => onTabChange(item.name)} aria-current={tab === item.name ? 'page' : undefined}><Icon size={18}/><span>{item.name}</span></button>; })}</nav>
         <div className="p-top-tools">
           {!isInstalled && <button type="button" className="p-install-btn" onClick={installBloom} aria-label="Install Bloom"><Download size={15}/><span>Install</span></button>}
           <span className="p-sync-label"><i/> {syncLabel}</span>
@@ -362,7 +401,7 @@ export default function ProductGardenView({
                   <b>{goal.category.toUpperCase()}</b>
                   <span className={'p-goal-state p-state-' + goal.status}>{goal.status === 'active' ? 'ACTIVE' : goal.status.toUpperCase()}</span>
                 </span>
-                <span className="p-goal-plant"><PlantArt small/></span>
+                <span className="p-goal-plant"><GoalArt goal={goal}/></span>
                 <span className="p-goal-title">{goal.title}</span>
                 <span className="p-goal-action">{goal.action || 'A small intention you are choosing to nurture.'}</span>
                 <span className="p-count"><b>{goal.progress}</b><span>/ {goal.target} {goal.unit}</span><small>{pct}% of your first target</small></span>
@@ -426,7 +465,6 @@ export default function ProductGardenView({
         <button type="button" className="p-dark-btn" onClick={() => setShowInstallHelp(false)}>Got it</button>
       </section>
     </div>}
-    <nav className="p-mobile-nav" aria-label="Main navigation">{nav.map(item => { const Icon = item.icon; return <button key={item.name} className={tab === item.name ? 'active' : ''} onClick={() => onTabChange(item.name)}><Icon size={19}/><span>{item.name}</span></button>; })}</nav>
     <div className="p-toast-region" aria-live="polite"/>
   </div>;
 }
