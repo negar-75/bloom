@@ -159,9 +159,9 @@ export default function ProductGardenView({
       ));
       if (reducedMotion) return;
       const drift = progress - .5;
-      const flightY = 73 - progress * 45 + Math.sin(progress * Math.PI) * 4;
+      const flightY = 69 - progress * 35 + Math.sin(progress * Math.PI) * 3;
       scene.style.setProperty('--flight-progress', progress.toFixed(4));
-      scene.style.setProperty('--flight-x', (11 + progress * 74) + '%');
+      scene.style.setProperty('--flight-x', (76 + progress * 12) + '%');
       scene.style.setProperty('--flight-y', flightY + '%');
       scene.style.setProperty('--flight-tilt', (-15 + progress * 29) + 'deg');
       scene.style.setProperty('--far-shift', (drift * -42) + 'px');
@@ -301,7 +301,7 @@ export default function ProductGardenView({
               <div className="p-scroll-meadow p-meadow-front"/><div className="p-scroll-grass p-grass-left"/><div className="p-scroll-grass p-grass-right"/><div className="p-scroll-leaf p-leaf-left"/><div className="p-scroll-leaf p-leaf-right"/>
             </div>
             <svg className="p-butterfly-trail" viewBox="0 0 1000 450" preserveAspectRatio="none" aria-hidden="true">
-              <path pathLength="1000" d="M110 330 C210 250 285 355 420 268 S650 102 850 125"/>
+              <path pathLength="1000" d="M760 310 C785 280 800 340 830 250 S865 155 880 130"/>
             </svg>
             <div className="p-scroll-butterfly" aria-hidden="true"><ButterflyArt/></div>
             <div className="p-scroll-copy" style={{ transform: 'translate3d(0,var(--copy-shift,0px),0)' }}>
