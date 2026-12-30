@@ -147,6 +147,7 @@ export default function ProductGardenView({
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
   const isIosDevice = typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  const gardenScrollRef = useRef<HTMLDivElement | null>(null);
   const scrollSceneRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -185,15 +186,37 @@ export default function ProductGardenView({
   }
 
   useEffect(() => {
+    if (tab !== 'Garden') return;
+    const root = gardenScrollRef.current;
     const scene = scrollSceneRef.current;
-    if (!scene) return;
+    if (!root || !scene) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = window.matchMedia('(max-width: 560px)').matches;
     let raf = 0;
+    let observer: IntersectionObserver | null = null;
+    const pages = Array.from(root.querySelectorAll<HTMLElement>('.p-garden-page'));
+
+    if (isMobile && !reducedMotion && 'IntersectionObserver' in window) {
+      pages[0]?.classList.add('is-current');
+      observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio >= .58) {
+            pages.forEach((page) => page.classList.toggle('is-current', page === entry.target));
+          }
+        }
+      }, { root, threshold: [.35, .58, .78] });
+      pages.forEach((page) => observer?.observe(page));
+    } else {
+      pages.forEach((page, index) => page.classList.toggle('is-current', index === 0));
+    }
+
     const update = () => {
       raf = 0;
       const rect = scene.getBoundingClientRect();
+      const rootRect = root.getBoundingClientRect();
+      const progressStart = isMobile ? root.clientHeight - (rect.top - rootRect.top) : window.innerHeight - rect.top;
       const progress = Math.min(1, Math.max(0,
-        (window.innerHeight - rect.top) / (window.innerHeight + scene.offsetHeight)
+        progressStart / (isMobile ? root.clientHeight + scene.offsetHeight : window.innerHeight + scene.offsetHeight)
       ));
       if (reducedMotion) return;
       const drift = progress - .5;
@@ -208,15 +231,18 @@ export default function ProductGardenView({
       scene.style.setProperty('--copy-shift', (drift * 22) + 'px');
     };
     const onScroll = () => { if (!raf) raf = window.requestAnimationFrame(update); };
+    root.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     update();
     return () => {
+      root.removeEventListener('scroll', onScroll);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      observer?.disconnect();
       if (raf) window.cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [tab]);
 
   const activeGoals = useMemo(() => data.goals.filter(goal => goal.status === 'active'), [data.goals]);
   const todayGoals = useMemo(() => goalsForToday(data.goals), [data.goals]);
@@ -305,8 +331,8 @@ export default function ProductGardenView({
         </div>
       </header>
 
-      {tab === 'Garden' && <div className="p-content">
-        <section className="p-hero p-hero-immersive" aria-label="Welcome to Bloom">
+      {tab === 'Garden' && <div className="p-content p-garden-pages" ref={gardenScrollRef}>
+        <section className="p-hero p-hero-immersive p-garden-page p-garden-page-intro" aria-label="Welcome to Bloom">
           <div className="p-hero-atmosphere" aria-hidden="true"/>
           <HeroBranch className="p-hero-branch p-hero-branch-left"/>
           <HeroBranch className="p-hero-branch p-hero-branch-right"/>
@@ -325,7 +351,7 @@ export default function ProductGardenView({
           <div className="p-hero-bottom-note">GROW AT YOUR OWN PACE <Leaf size={14}/></div>
         </section>
 
-        <section className="p-scroll-story" ref={scrollSceneRef} aria-label="A layered view of your growing garden">
+        <section className="p-scroll-story p-garden-page p-garden-page-note" ref={scrollSceneRef} aria-label="A layered view of your growing garden">
           <div className="p-scroll-stage">
             <div className="p-parallax-layer p-parallax-far" style={{ transform: 'translate3d(0,var(--far-shift,0px),0)' }}>
               <div className="p-scroll-sun"/><div className="p-scroll-ridge p-ridge-back"/><div className="p-scroll-ridge p-ridge-front"/>
@@ -350,7 +376,7 @@ export default function ProductGardenView({
           </div>
         </section>
 
-        <section className="p-today-card">
+        <section className="p-today-card p-garden-page p-garden-page-today">
           <div className="p-today-heading"><small>YOUR GARDEN · TODAY</small><span>{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span></div>
           {todayGoals.length ? <div className="p-today-focus">
             <span className="p-today-leaf"><Leaf size={18}/></span>
@@ -378,7 +404,7 @@ export default function ProductGardenView({
           {todayGoals.length > 1 && <div className="p-today-more"><span>ALSO ON YOUR MIND</span>{todayGoals.slice(1).map(goal => <button key={goal.id} onClick={() => onOpenGoal(goal)}>{goal.title}<ChevronRight size={13}/></button>)}</div>}
         </section>
 
-        <section className="p-overview">
+        <section className="p-overview p-garden-page p-garden-page-overview">
           <div className="p-section-head"><div><small>YOUR GROWING SEASON</small><h2>A little progress, <em>beautifully counted.</em></h2></div><span>YOUR GARDEN · TODAY</span></div>
           <div className="p-stats">
             <article className="p-stat-feature"><Ring value={average}/><div><small>OVERALL GROWTH</small><b>{average}%</b><span>Your efforts are taking shape.</span></div><Sparkles className="p-spark"/></article>
@@ -388,7 +414,7 @@ export default function ProductGardenView({
           </div>
         </section>
 
-        <section className="p-intentions">
+        <section className="p-intentions p-garden-page p-garden-page-goals">
           <div className="p-section-head"><div><small>THE THINGS YOU'RE TENDING</small><h2>Your intentions<span>.</span></h2></div><button className="p-add-link" onClick={onCreate}><CirclePlus size={17}/> Add new</button></div>
           <div className="p-filters">{['All', ...CATEGORIES].map(item => <button key={item} className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item === 'All' ? 'Everything' : item}</button>)}</div>
           <div className="p-status-filters" aria-label="Filter intentions by status">{(['active', 'paused', 'archived', 'all'] as const).map(item => <button key={item} className={status === item ? 'active' : ''} onClick={() => setStatus(item)}>{item === 'all' ? 'All statuses' : item[0].toUpperCase() + item.slice(1)}</button>)}</div>
@@ -396,10 +422,10 @@ export default function ProductGardenView({
             const pct = Math.min(100, Math.round(goal.progress / goal.target * 100));
             const tone = goal.color === 'lavender' || goal.color === 'terracotta' ? 'rose' : goal.color === 'sand' ? 'lime' : 'moss';
             return <article key={goal.id} className={'p-goal p-tone-' + tone} style={{ animationDelay: index * 70 + 'ms' }}>
+              <span className={'p-goal-state p-goal-status-outside p-state-' + goal.status}>{goal.status === 'active' ? 'ACTIVE' : goal.status.toUpperCase()}</span>
               <button className="p-goal-open" onClick={() => onOpenGoal(goal)} aria-label={'Open intention ' + goal.title}>
                 <span className="p-goal-meta">
                   <b>{goal.category.toUpperCase()}</b>
-                  <span className={'p-goal-state p-state-' + goal.status}>{goal.status === 'active' ? 'ACTIVE' : goal.status.toUpperCase()}</span>
                 </span>
                 <span className="p-goal-plant"><GoalArt goal={goal}/></span>
                 <span className="p-goal-title">{goal.title}</span>
@@ -414,7 +440,7 @@ export default function ProductGardenView({
           {!visibleGoals.length && <p className="p-empty">Nothing in this view yet. You can change the filters or add a new intention.</p>}
         </section>
 
-        <section className="p-quote"><b>“</b><div><small>A NOTE TO COME BACK TO</small><p>You don't have to bloom all at once.<br/><em>Even the quiet days are part of your becoming.</em></p></div><i>bloom.</i></section>
+        <section className="p-quote p-garden-page p-garden-page-quote"><b>“</b><div><small>A NOTE TO COME BACK TO</small><p>You don't have to bloom all at once.<br/><em>Even the quiet days are part of your becoming.</em></p></div><i>bloom.</i></section>
       </div>}
 
       {tab === 'Insights' && <div className="p-content p-sub">
