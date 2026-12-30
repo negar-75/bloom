@@ -1425,3 +1425,77 @@
   .p-shell .p-parallax-layer,
   .p-shell .p-scroll-copy { transition: none !important; animation: none !important; }
 }
+
+/* Treat the opening Garden scenes as app screens on iPhone-sized viewports. */
+@media (max-width: 560px) {
+  .p-shell .p-content.p-garden-pages {
+    --p-opening-screen-height: calc(100dvh - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    height: var(--p-opening-screen-height);
+    min-height: 0;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-behavior: smooth;
+    scroll-snap-type: y mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .p-shell .p-content.p-garden-pages > .p-garden-page-intro,
+  .p-shell .p-content.p-garden-pages > .p-garden-page-note {
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--p-opening-screen-height);
+    min-height: var(--p-opening-screen-height);
+    flex: none;
+    margin: 0 !important;
+    border: 0;
+    border-radius: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    opacity: .58;
+    transform: scale(.985);
+    transform-origin: center;
+    transition: opacity .42s ease, transform .42s ease;
+  }
+
+  .p-shell .p-content.p-garden-pages > .p-garden-page-intro.is-current,
+  .p-shell .p-content.p-garden-pages > .p-garden-page-note.is-current {
+    opacity: 1;
+    transform: none;
+  }
+
+  .p-shell .p-content.p-garden-pages > .p-garden-page-intro {
+    padding: 28px 22px 58px;
+  }
+
+  .p-shell .p-content.p-garden-pages > .p-garden-page-note {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .p-garden-page-note .p-scroll-stage {
+    position: relative;
+    top: auto;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .p-garden-page-note .p-scroll-copy {
+    left: 20px;
+    top: 14%;
+    width: min(74%, 330px);
+    max-width: 330px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p-shell .p-content.p-garden-pages { scroll-behavior: auto; }
+  .p-shell .p-content.p-garden-pages > .p-garden-page-intro,
+  .p-shell .p-content.p-garden-pages > .p-garden-page-note { transition: none !important; }
+}

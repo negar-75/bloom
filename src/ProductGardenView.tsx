@@ -147,6 +147,7 @@ export default function ProductGardenView({
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
   const isIosDevice = typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  const gardenPagesRef = useRef<HTMLDivElement | null>(null);
   const scrollSceneRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -186,6 +187,7 @@ export default function ProductGardenView({
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
+    gardenPagesRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [tab]);
 
   useEffect(() => {
@@ -214,15 +216,37 @@ export default function ProductGardenView({
       scene.style.setProperty('--front-shift', (drift * -132) + 'px');
       scene.style.setProperty('--copy-shift', (drift * 22) + 'px');
     };
+    const scrollTarget = scene.closest('.p-content.p-garden-pages') ?? window;
     const onScroll = () => { if (!raf) raf = window.requestAnimationFrame(update); };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    scrollTarget.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     update();
     return () => {
-      window.removeEventListener('scroll', onScroll);
+      scrollTarget.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (raf) window.cancelAnimationFrame(raf);
     };
+  }, [tab]);
+
+  useEffect(() => {
+    if (tab !== 'Garden') return;
+    const pages = gardenPagesRef.current?.querySelectorAll<HTMLElement>(
+      '.p-garden-page-intro, .p-garden-page-note'
+    );
+    if (!pages?.length || typeof IntersectionObserver === 'undefined') return;
+
+    const setCurrent = (current: Element) => {
+      pages.forEach(page => page.classList.toggle('is-current', page === current));
+    };
+    setCurrent(pages[0]);
+    const observer = new IntersectionObserver((entries) => {
+      const current = entries
+        .filter(entry => entry.isIntersecting && entry.intersectionRatio >= .5)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (current) setCurrent(current.target);
+    }, { root: gardenPagesRef.current, threshold: [.25, .5, .7, .9] });
+    pages.forEach(page => observer.observe(page));
+    return () => observer.disconnect();
   }, [tab]);
 
   const activeGoals = useMemo(() => data.goals.filter(goal => goal.status === 'active'), [data.goals]);
@@ -312,8 +336,8 @@ export default function ProductGardenView({
         </div>
       </header>
 
-      {tab === 'Garden' && <div className="p-content p-garden-pages">
-        <section className="p-hero p-hero-immersive p-garden-page p-garden-page-intro" aria-label="Welcome to Bloom">
+      {tab === 'Garden' && <div className="p-content p-garden-pages" ref={gardenPagesRef}>
+        <section className="p-hero p-hero-immersive p-garden-page p-garden-page-intro is-current" aria-label="Welcome to Bloom">
           <div className="p-hero-atmosphere" aria-hidden="true"/>
           <HeroBranch className="p-hero-branch p-hero-branch-left"/>
           <HeroBranch className="p-hero-branch p-hero-branch-right"/>
